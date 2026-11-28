@@ -230,6 +230,23 @@ export function Landing() {
       if (parado || !raiz || raiz.dataset.pronto) return;
       raiz.dataset.pronto = "1";
       initLanding(IMGS);
+      /* Quem já começou o cadastro vê o caminho de volta no cabeçalho. O
+         rascunho mora no aparelho (ver FormularioCriar), e só o navegador sabe. */
+      try {
+        const d = JSON.parse(localStorage.getItem("entrais:cadastro") ?? "null") as
+          | ({ em?: number } & Record<string, unknown>)
+          | null;
+        const vivo =
+          d !== null &&
+          (typeof d.em !== "number" || Date.now() - d.em <= 7 * 24 * 60 * 60 * 1000) &&
+          ["categoria", "livre", "nome", "slug"].some(
+            (k) => typeof d[k] === "string" && d[k] !== "",
+          );
+        const botao = raiz.querySelector(".nav__cta .join");
+        if (vivo && botao) botao.textContent = "Continuar cadastro";
+      } catch {
+        // Armazenamento fechado: o botão segue como "Criar grátis".
+      }
     })();
     return () => { parado = true; };
   }, []);
