@@ -74,7 +74,7 @@ export default async function Previa({
    * componente de fora (componentes/painel/PreviaAoVivo.tsx).
    */
   if (nua) {
-    return <PaginaPublica negocio={negocio} urlBase={urlBase} />;
+    return <PaginaPublica negocio={negocio} urlBase={urlBase} lapis />;
   }
 
   return (

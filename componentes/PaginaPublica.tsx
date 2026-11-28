@@ -10,6 +10,7 @@ import { Rodape } from "./Rodape";
 import { Divisor, Secao } from "./Secao";
 import { acoesDoRodape } from "@/lib/acoes";
 import { receitaDe } from "@/lib/categorias";
+import { EditavelNaPrevia } from "./EditavelNaPrevia";
 import { combinacao, FONTE_PADRAO, podeEscolherFonte } from "@/lib/fontes";
 import { localBusiness } from "@/lib/jsonld";
 import type { Negocio } from "@/lib/tipos";
@@ -35,6 +36,7 @@ export function PaginaPublica({
   negocio,
   urlBase,
   contar = false,
+  lapis = false,
 }: {
   negocio: Negocio;
   urlBase: string;
@@ -46,6 +48,11 @@ export function PaginaPublica({
    * próprios números só de conferir antes de publicar.
    */
   contar?: boolean;
+  /**
+   * Põe um lápis em cada bloco, levando ao campo que o edita. Só a prévia do
+   * painel liga: a página pública nunca leva o lápis.
+   */
+  lapis?: boolean;
 }) {
   const temItens = negocio.itens.some((i) => i.ativo);
   const temGaleria = negocio.galeria.length > 0;
@@ -89,9 +96,11 @@ export function PaginaPublica({
   const catalogo = (
     <>
       {temItens ? <Divisor /> : null}
-      <Secao id="catalogo" titulo={negocio.tituloCatalogo} vazia={!temItens}>
-        <Catalogo negocio={negocio} />
-      </Secao>
+      <EditavelNaPrevia ativo={lapis} href="/painel/catalogo" rotulo="Editar o catálogo">
+        <Secao id="catalogo" titulo={negocio.tituloCatalogo} vazia={!temItens}>
+          <Catalogo negocio={negocio} />
+        </Secao>
+      </EditavelNaPrevia>
     </>
   );
 
@@ -103,9 +112,11 @@ export function PaginaPublica({
   const galeria = (
     <>
       {temGaleria ? <Divisor /> : null}
-      <Secao id="galeria" titulo="Galeria" vazia={!temGaleria} amplo>
-        <Galeria negocio={negocio} />
-      </Secao>
+      <EditavelNaPrevia ativo={lapis} href="/painel/negocio#imagens" rotulo="Editar as fotos">
+        <Secao id="galeria" titulo="Galeria" vazia={!temGaleria} amplo>
+          <Galeria negocio={negocio} />
+        </Secao>
+      </EditavelNaPrevia>
     </>
   );
 
@@ -145,7 +156,9 @@ export function PaginaPublica({
       >
         <div className="lg:grid lg:grid-cols-[19rem_1fr] lg:items-start lg:gap-0 xl:grid-cols-[21rem_1fr]">
           <div className="lg:col-span-2">
-            <Capa negocio={negocio} apenasCapa />
+            <EditavelNaPrevia ativo={lapis} href="/painel/negocio#imagens" rotulo="Editar a capa">
+              <Capa negocio={negocio} apenasCapa />
+            </EditavelNaPrevia>
           </div>
 
           {/*
@@ -155,10 +168,16 @@ export function PaginaPublica({
             catalogo, que e onde a decisao acontece.
           */}
           <div className="lg:sticky lg:top-8 lg:self-start lg:border-r lg:border-borda lg:pb-8">
-            <Capa negocio={negocio} apenasIdentidade />
-            <Horarios negocio={negocio} />
+            <EditavelNaPrevia ativo={lapis} href="/painel/negocio#nome" rotulo="Editar o nome e a frase">
+              <Capa negocio={negocio} apenasIdentidade />
+            </EditavelNaPrevia>
+            <EditavelNaPrevia ativo={lapis} href="/painel/horarios" rotulo="Editar os horários">
+              <Horarios negocio={negocio} />
+            </EditavelNaPrevia>
             {temEndereco ? <Divisor /> : null}
-            <Endereco negocio={negocio} />
+            <EditavelNaPrevia ativo={lapis} href="/painel/negocio#endereco" rotulo="Editar o endereço">
+              <Endereco negocio={negocio} />
+            </EditavelNaPrevia>
 
             {acoes.length > 0 ? (
               <div className="hidden lg:block">
@@ -186,9 +205,11 @@ export function PaginaPublica({
             )}
 
             {temLinks ? <Divisor /> : null}
-            <Secao id="links" titulo="Links" vazia={!temLinks}>
-              <LinksExtras negocio={negocio} />
-            </Secao>
+            <EditavelNaPrevia ativo={lapis} href="/painel/links" rotulo="Editar os links">
+              <Secao id="links" titulo="Links" vazia={!temLinks}>
+                <LinksExtras negocio={negocio} />
+              </Secao>
+            </EditavelNaPrevia>
           </div>
         </div>
 

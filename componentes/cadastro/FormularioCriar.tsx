@@ -321,6 +321,7 @@ export function FormularioCriar({
     <Moldura
       titulo="Sua página em duas perguntas"
       voltar={{ href: "/" }}
+      entrar={!jaEntrou}
       lado={
         <PreviaViva
           nome={nome}
@@ -360,45 +361,22 @@ export function FormularioCriar({
         ) : null}
 
         {/*
-          O ramo vem primeiro, e a ordem é a parte que mais muda esta tela.
+          O nome e o link vêm primeiro, e a ordem segue o caminho de quem chega.
 
-          Ele é a única resposta que decide as outras: o tipo que vai para o
-          Google, o nome da seção do catálogo, se preço aparece, se a galeria
-          vem antes, se "onde você atende" faz sentido, e o rótulo do campo
-          logo abaixo. Perguntado por último, ele chega quando a pessoa já
-          respondeu tudo, e as respostas dela é que teriam que se ajustar.
-          Perguntado primeiro, a tela se ajusta a ela.
+          Quem vem da tela inicial já escreveu o nome lá, e ele chega aqui
+          preenchido: a primeira pergunta é uma conferência de um segundo, e a
+          lista de trinta e cinco ramos, que ocupa a tela inteira, fica para
+          depois. Com o ramo na frente, o nome e o link nasciam abaixo da dobra
+          em 1440 por 900, e a pessoa olhava para uma lista sem ver que o resto
+          do cadastro era curto.
 
-          Ganha de quebra o momento em que a prévia ao lado sai do vazio: a
-          pessoa escolhe "Fotografia" e a página aparece montada, antes de
-          digitar uma letra.
+          O rótulo do nome é neutro até o ramo ser escolhido, e se ajusta quando
+          ele chega ("Qual é o seu nome?" para quem assina com o próprio nome).
         */}
-        {/*
-          A chave só muda quando existe resposta guardada para este campo:
-          remontar por causa do campo vizinho jogaria fora o que a pessoa
-          respondeu aqui enquanto a tela terminava de acordar.
-        */}
-        <CampoCategoria
-          key={ramoGuardado ? "ramo-guardado" : "ramo-novo"}
-          inicial={restaurado?.categoria ?? categoriaInicial}
-          livreInicial={restaurado?.livre ?? livreInicial}
-          aoMudar={setEscolha}
-          aoMudarLivre={setLivre}
-        />
 
-        {/*
-          O nome e o link da página moram no mesmo bloco, porque agora são a
-          mesma resposta: um sai do outro enquanto a pessoa digita.
-
-          Separados, com o link como pergunta 3 numerada, a tela cobrava à mão
-          um dado que ela já tinha. Juntos, a pessoa escreve "Ateliê da
-          Nicolle" e vê entrais.app/atelie-da-nicolle aparecer uma linha
-          abaixo, com a placa de disponível acendendo sozinha, que é o que
-          Linktree e Beacons entregam no instante em que a conta nasce.
-        */}
         <div>
           <label htmlFor="nome">
-            <Pergunta numero={2}>{rotuloDoNome}</Pergunta>
+            <Pergunta numero={1}>{rotuloDoNome}</Pergunta>
           </label>
           <input
             id="nome"
@@ -445,6 +423,15 @@ export function FormularioCriar({
             }}
           />
         </div>
+
+        {/* O ramo fecha o cadastro, e a prévia ao lado monta a página quando ele chega. */}
+        <CampoCategoria
+          key={ramoGuardado ? "ramo-guardado" : "ramo-novo"}
+          inicial={restaurado?.categoria ?? categoriaInicial}
+          livreInicial={restaurado?.livre ?? livreInicial}
+          aoMudar={setEscolha}
+          aoMudarLivre={setLivre}
+        />
 
         {/*
           As duas dúvidas que aparecem com o dedo em cima do botão, respondidas

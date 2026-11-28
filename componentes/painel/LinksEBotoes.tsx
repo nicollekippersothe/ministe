@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { BarraSalvar, Botao, Escolha, Texto } from "./Campos";
+import { EscolhaComIcone } from "./EscolhaComIcone";
 import { MapaDaPagina } from "./MapaDaPagina";
 import { BotaoAcao } from "@/componentes/BarraAcoes";
 import { acoesDoRodape } from "@/lib/acoes";
@@ -167,7 +168,7 @@ function Bloco({
                 valor={escrita.url}
                 inputMode="url"
               />
-              <Escolha
+              <EscolhaComIcone
                 id={`${prefixo}-icone`}
                 rotulo="Ícone"
                 valor={escrita.icone}
