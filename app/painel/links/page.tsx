@@ -8,9 +8,10 @@ import {
   subirLink,
 } from "./acoes";
 import { ICONES_DE_LINK } from "./icones";
+import { EscolhaComIcone } from "@/componentes/painel/EscolhaComIcone";
 import { AtalhoDeAcrescentar, IconeMais } from "@/componentes/painel/Acrescentar";
 import { Aviso } from "@/componentes/painel/Aviso";
-import { BarraSalvar, Botao, Escolha, Texto } from "@/componentes/painel/Campos";
+import { BarraSalvar, Botao, Texto } from "@/componentes/painel/Campos";
 import { FocarNoNovo } from "@/componentes/painel/FocarNoNovo";
 import { LinksEBotoes } from "@/componentes/painel/LinksEBotoes";
 import { Cartao } from "@/componentes/painel/Ordem";
@@ -228,7 +229,7 @@ export default async function LinksEBotoesDaPagina({
                   inputMode="url"
                   autoComplete="off"
                 />
-                <Escolha
+                <EscolhaComIcone
                   id={`link-${i}-icone`}
                   rotulo="Ícone"
                   valor={link.icone}
@@ -265,7 +266,7 @@ export default async function LinksEBotoesDaPagina({
               {/* O genérico continua sendo o padrão da coluna, e é o único que
                   nunca desenha um símbolo de rede errado em cima do link da
                   pessoa. Quem quer o do Instagram escolhe, e ele abre a lista. */}
-              <Escolha
+              <EscolhaComIcone
                 id="novo-icone"
                 rotulo="Ícone"
                 valor="link"

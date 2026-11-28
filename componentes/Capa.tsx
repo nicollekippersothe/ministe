@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { categoriaPorId } from "@/lib/categorias";
 import { posicaoDoFoco } from "@/lib/supabase/imagens";
 import type { Negocio } from "@/lib/tipos";
 
@@ -26,16 +25,12 @@ export function Capa({
   const mostrarIdentidade = !apenasCapa;
 
   /*
-   * A legenda de parede: o ofício e a cidade, como a plaquinha ao pé de uma
-   * obra numa mostra. É a mesma linha que o herói da tela inicial usa, trazida
-   * para a página de verdade, e a que dá o ar de exposição. O ofício sai do que
-   * a pessoa escreveu quando marcou "outro", senão do nome da categoria que ela
-   * escolheu; some inteira quando nem um nem outro existe, sem virar rótulo
-   * vazio.
+   * A legenda de parede traz só a cidade. O ramo ("Psicologia e terapia") já
+   * chegou a morar aqui, e a dona da página pediu para ele sair: a categoria
+   * serve para montar as seções e para o buscador, e a pessoa não quer ela
+   * escrita em cima do nome. Some inteira quando não há cidade.
    */
-  const oficio =
-    negocio.categoriaLivre ?? categoriaPorId(negocio.categoria)?.nome ?? null;
-  const legenda = [oficio, negocio.cidade].filter(Boolean).join(" · ");
+  const legenda = negocio.cidade ?? "";
 
   return (
     <header className="relative">

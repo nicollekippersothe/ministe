@@ -212,7 +212,7 @@ export function CampoCategoria({
   return (
     <fieldset>
       <legend>
-        <Pergunta numero={1}>O que você faz?</Pergunta>
+        <Pergunta numero={2}>O que você faz?</Pergunta>
       </legend>
 
       <label htmlFor={`${id}-busca`} className="sr-only">
@@ -257,7 +257,7 @@ export function CampoCategoria({
         <div className="relative">
           <div
             ref={rolador}
-            className="max-h-[21rem] overflow-y-auto overscroll-contain px-1.5 pb-1.5 lg:max-h-[26rem]"
+            className="max-h-[21rem] overflow-y-auto overscroll-contain px-1.5 pb-1.5 lg:max-h-[17rem]"
           >
             {filtrando ? (
               <div className="flex flex-col gap-0.5 pt-1.5">
