@@ -49,6 +49,7 @@ export function Moldura({
   rodape,
   lado,
   voltar,
+  entrar = false,
 }: {
   titulo: string;
   subtitulo?: string;
@@ -57,6 +58,8 @@ export function Moldura({
   lado?: ReactNode;
   /** A saída da tela, no alto à esquerda. O rótulo padrão é "Voltar". */
   voltar?: { href: string; rotulo?: string };
+  /** Mostra "Entrar" no alto, ao lado da marca, para quem já tem página. */
+  entrar?: boolean;
 }) {
   /*
    * A marca entra no cadastro pela letra, igual ao painel. `combinacao("moderno")`
@@ -136,7 +139,17 @@ export function Moldura({
               <Seta />
               {voltar.rotulo ?? "Voltar"}
             </Link>
-            <Marca />
+            <div className="flex items-center gap-4">
+              {entrar ? (
+                <Link
+                  href="/entrar"
+                  className="rounded-full px-2 text-[0.95rem] font-medium text-destaque underline-offset-4 hover:underline"
+                >
+                  Entrar
+                </Link>
+              ) : null}
+              <Marca />
+            </div>
           </div>
         ) : (
           <Marca />

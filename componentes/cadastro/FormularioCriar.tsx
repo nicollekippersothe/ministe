@@ -321,6 +321,7 @@ export function FormularioCriar({
     <Moldura
       titulo="Sua página em duas perguntas"
       voltar={{ href: "/" }}
+      entrar={!jaEntrou}
       lado={
         <PreviaViva
           nome={nome}
