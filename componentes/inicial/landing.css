@@ -152,7 +152,8 @@ footer .feito b { color: var(--ink); font-weight: 600; }
   .strip__track { animation: none; }
 }
 .nav__brand svg { color: var(--accent); }
-@media (max-width: 620px) { .nav__cta .entrar { display: none; } }
+@media (max-width: 620px) { .nav__cta .entrar { display: inline-flex; align-items: center; min-height: 44px; padding-inline: .5rem; font-size: .95rem; } }
+@media (max-width: 620px) { .nav { grid-template-columns: 1fr auto; } .nav > span { display: none; } .nav__brand { justify-self: start; } .nav__cta { white-space: nowrap; } }
 
 /* faixa: texto de frase, sem caixa alta nem mono, e um ponto desenhado no lugar do glifo */
 .strip { font-family: var(--sans); font-size: .82rem; font-weight: 600; letter-spacing: 0; text-transform: none; padding: .38rem 0; }
