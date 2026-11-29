@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { exigirLogin } from "@/app/painel/vitrine";
 import { BotaoGoogle } from "@/componentes/cadastro/BotaoGoogle";
+import { LinkDoCadastro } from "@/componentes/cadastro/LinkDoCadastro";
 import { Moldura } from "@/componentes/cadastro/Moldura";
 import { contaProvisoria, usuarioAtual } from "@/lib/supabase/servidor";
 
@@ -60,15 +61,10 @@ export default async function Entrar({
           : "Sua página abre do jeito que você deixou."
       }
       rodape={
-        <p className="text-center text-[0.95rem] text-suave">
-          Quer começar uma página?{" "}
-          <Link
-            href="/criar"
-            className="inline-flex min-h-11 items-center px-1 font-medium text-destaque underline-offset-4 hover:underline"
-          >
-            Criar agora
-          </Link>
-        </p>
+        <div className="flex flex-col items-stretch gap-2 text-center">
+          <p className="text-[0.95rem] text-suave">Ainda não tem página?</p>
+          <LinkDoCadastro className="inline-flex min-h-13 items-center justify-center rounded-full border border-borda bg-superficie px-6 text-[1.05rem] font-semibold text-texto hover:border-destaque" />
+        </div>
       }
     >
       <div className="flex flex-col gap-6">
