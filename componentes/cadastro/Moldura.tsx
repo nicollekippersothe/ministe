@@ -139,7 +139,9 @@ export function Moldura({
               <Seta />
               {voltar.rotulo ?? "Voltar"}
             </Link>
+            {/* Marca e depois Entrar, a mesma ordem da tela inicial. */}
             <div className="flex items-center gap-4">
+              <Marca />
               {entrar ? (
                 <Link
                   href="/entrar"
@@ -148,7 +150,6 @@ export function Moldura({
                   Entrar
                 </Link>
               ) : null}
-              <Marca />
             </div>
           </div>
         ) : (

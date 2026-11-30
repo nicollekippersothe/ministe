@@ -72,6 +72,8 @@ export function CampoEndereco({
   const [digitado, setDigitado] = useState(inicial);
   const [estado, setEstado] = useState<Estado>(recusa ? "ocupado" : "vazio");
   const [motivo, setMotivo] = useState<string | null>(recusa);
+  /** Variações livres do link recusado, que o servidor já conferiu. */
+  const [sugestoes, setSugestoes] = useState<string[]>([]);
 
   /*
    * O link que o servidor recusou, guardado para a conferência do navegador
@@ -87,6 +89,22 @@ export function CampoEndereco({
     recusa === null ? null : normalizar(inicial),
   );
 
+  // Recusa que veio do servidor: a conferência de baixo se cala para deixar o
+  // motivo dele em pé, então as alternativas são buscadas aqui, uma vez.
+  useEffect(() => {
+    if (recusa === null) return;
+    const c = new AbortController();
+    fetch(`/api/endereco?slug=${encodeURIComponent(normalizar(inicial))}`, { signal: c.signal })
+      .then((r) => r.json())
+      .then((d) => setSugestoes(Array.isArray(d.sugestoes) ? d.sugestoes : []))
+      .catch(() => {
+        // Sem as alternativas a mensagem continua valendo.
+      });
+    return () => c.abort();
+    // Só na montagem: a recusa e o valor de entrada não mudam depois.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const valor = proprio ? digitado : normalizar(derivarDe);
   const slug = normalizar(valor);
 
@@ -99,6 +117,8 @@ export function CampoEndereco({
 
   useEffect(() => {
     if (recusado.current !== null && slug === recusado.current) return;
+
+    setSugestoes([]);
 
     if (slug === "") {
       setEstado("vazio");
@@ -124,6 +144,17 @@ export function CampoEndereco({
       }
       setEstado("ocupado");
       setMotivo(MOTIVOS[problema]);
+      // Link reservado também ganha alternativas, e quem sabe é o servidor.
+      if (problema === "reservado") {
+        const c = new AbortController();
+        fetch(`/api/endereco?slug=${encodeURIComponent(slug)}`, { signal: c.signal })
+          .then((r) => r.json())
+          .then((d) => setSugestoes(Array.isArray(d.sugestoes) ? d.sugestoes : []))
+          .catch(() => {
+            // Sem as alternativas a mensagem continua valendo.
+          });
+        return () => c.abort();
+      }
       return;
     }
 
@@ -146,6 +177,7 @@ export function CampoEndereco({
         const dados = await r.json();
         setEstado(dados.livre ? "livre" : "ocupado");
         setMotivo(dados.motivo);
+        setSugestoes(Array.isArray(dados.sugestoes) ? dados.sugestoes : []);
       } catch {
         // Sem internet ou pedido cancelado. O servidor confere de novo no envio.
         setEstado("vazio");
@@ -178,7 +210,7 @@ export function CampoEndereco({
       ? "border-aberto-texto"
       : estado === "ocupado"
         ? "border-destaque"
-        : "border-borda focus-within:border-texto";
+        : "border-contorno focus-within:border-texto";
 
   return (
     <div className="mt-5">
@@ -229,7 +261,7 @@ export function CampoEndereco({
          * Duas classes que valem por uma decisão cada.
          *
          * A cor de exemplo agora vem de `CLASSE_CAMPO`
-         * (placeholder:text-suave/60), a mesma do campo do painel. Sem uma cor
+         * (placeholder:text-suave), a mesma do campo do painel. Sem uma cor
          * escrita o navegador escolhe a própria, mais escura, e o exemplo
          * passava por valor já digitado: o campo parecia preenchido e a pessoa
          * seguia em frente.
@@ -286,6 +318,26 @@ export function CampoEndereco({
           </>
         )}
       </p>
+
+      {estado === "ocupado" && sugestoes.length > 0 ? (
+        <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-sm text-suave">
+          Livres agora:
+          {sugestoes.map((sugestao) => (
+            <button
+              key={sugestao}
+              type="button"
+              onClick={() => {
+                setProprio(true);
+                setDigitado(sugestao);
+                recusado.current = null;
+              }}
+              className="inline-flex min-h-11 items-center rounded-full border border-contorno bg-superficie px-3.5 font-medium text-texto"
+            >
+              {sugestao}
+            </button>
+          ))}
+        </p>
+      ) : null}
 
       {talvezSeja ? (
         <p className="mt-0.5 text-sm text-suave">
