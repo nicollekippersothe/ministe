@@ -1,5 +1,5 @@
 /**
- * Três variações da capa conceitual: noite, porta em escala de parede e fileira.
+ * Quatro variações da capa conceitual: noite, porta em escala de parede, fileira e porta única.
  *
  *   node scripts/gerar-capas-variacoes.mjs
  *
@@ -66,9 +66,18 @@ const fileira = `<style>${css("#f6f5f3", "#1b1b1b", "#8f4451")}</style>
   ${porta(1990, 18, "#1b1b1b")}
 </svg>${nome("left:200px;top:965px")}`;
 
+// 4. Porta: uma só, o símbolo aceso no meio da capa.
+const X_UNICA = 1200 - 8 * S_LUZ;
+const unica = `<style>${css("#f6f5f3", "#1b1b1b", "#8f4451")}</style>
+<svg viewBox="0 0 2400 1350">${defs("#8f4451", "#d9a36a", "#f3dba6")}
+  <polygon points="${X_UNICA},${CHAO} ${X_UNICA + 16 * S_LUZ},${CHAO} ${X_UNICA + 16 * S_LUZ + 380},1350 ${X_UNICA - 380},1350" fill="url(#chao)"/>
+  <rect x="0" y="${CHAO}" width="2400" height="3" fill="#b08d3a"/>
+  ${porta(X_UNICA, S_LUZ, "#1b1b1b", true)}
+</svg>${nome("left:200px;top:965px")}`;
+
 mkdirSync("public/marca", { recursive: true });
 const nav = await chromium.launch();
-for (const [arquivo, html] of [["capa-noite", noite], ["capa-parede", parede], ["capa-fileira", fileira]]) {
+for (const [arquivo, html] of [["capa-noite", noite], ["capa-parede", parede], ["capa-fileira", fileira], ["capa-porta", unica]]) {
   const pg = await nav.newPage({ viewport: { width: 2400, height: 1350 } });
   await pg.setContent(`<!doctype html><meta charset="utf-8">${html}`);
   await pg.evaluate(() => document.fonts.ready);
