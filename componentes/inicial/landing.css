@@ -141,8 +141,8 @@ footer .feito b { color: var(--ink); font-weight: 600; }
  * lugar de ícone e com uma animação de entrada só, a do herói.
  * ========================================================================== */
 .lp {
-  --wine: #2b1319; --wine-line: rgba(255, 232, 226, .16); --wine-tx: #f8ece7; --wine-mut: #d8bfc0;
-  --wine-em: #ec9aa8;
+  --wine: #e9e7e0; --wine-line: rgba(23, 22, 26, .22); --wine-tx: #17161a; --wine-mut: #4d4c45;
+  --wine-em: #a5384c;
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
@@ -200,8 +200,8 @@ footer .feito b { color: var(--ink); font-weight: 600; }
 /* O aparelho precisa aparecer sobre o vinho: aro claro de metal escovado, fio
    interno escuro e um clarão atrás, senão a tela escura some na moldura escura. */
 .palco { position: relative; isolation: isolate; }
-.palco::before { content: ""; position: absolute; inset: 6% -8% 2%; z-index: -1; background: radial-gradient(closest-side, rgba(236,154,168,.30), rgba(236,154,168,0) 100%); }
-.fone { position: relative; width: min(100%, 20rem); padding: .55rem; border-radius: 2.6rem; background: linear-gradient(155deg, #d9d3cf 0%, #8f8884 30%, #4a4543 55%, #a59e9a 100%); box-shadow: 0 0 0 1px rgba(255,255,255,.28), inset 0 0 0 1px rgba(0,0,0,.45), 0 2em 3.4em -1.4em rgba(0,0,0,.7); }
+.palco::before { content: ""; position: absolute; inset: 6% -8% 2%; z-index: -1; background: radial-gradient(closest-side, rgba(165,56,76,.16), rgba(165,56,76,0) 100%); }
+.fone { position: relative; width: min(100%, 20rem); padding: .55rem; border-radius: 2.6rem; background: linear-gradient(155deg, #3a3736 0%, #1b1a19 45%, #2c2a29 100%); box-shadow: 0 0 0 1px rgba(23,22,26,.35), inset 0 0 0 1px rgba(255,255,255,.14), 0 2em 3.4em -1.6em rgba(23,22,26,.5); }
 .fone::after { content: ""; position: absolute; inset: .55rem; border-radius: 2.05rem; box-shadow: 0 0 0 3px #0b0a08; pointer-events: none; z-index: 2; }
 .fone__ilha { position: absolute; z-index: 3; top: 1.05rem; left: 50%; width: 5.2rem; height: 1.3rem; margin-left: -2.6rem; border-radius: 999px; background: #0b0a08; }
 /* a tela: caixa de altura fixa que recorta a página, escalada para caber */
@@ -284,7 +284,7 @@ footer .feito b { color: var(--ink); font-weight: 600; }
 /* texto curto e a escolha do exemplo ao lado do celular */
 .ap__txt { font-size: 1.08em; line-height: 1.55; color: var(--wine-mut); max-width: 46ch; }
 .ap__exemplos { list-style: none; display: flex; flex-wrap: wrap; gap: .45rem; margin-top: 1.1rem; }
-.ex { display: inline-flex; align-items: center; text-decoration: none; cursor: pointer; min-height: 44px; padding: .4rem .95rem; border: 1px solid var(--wine-line); border-radius: 999px; background: rgba(255,255,255,.05); color: var(--wine-tx); font: 500 .92rem var(--sans); transition: background-color .2s, color .2s, border-color .2s; }
+.ex { display: inline-flex; align-items: center; text-decoration: none; cursor: pointer; min-height: 44px; padding: .4rem .95rem; border: 1px solid var(--wine-line); border-radius: 999px; background: rgba(255,255,255,.55); color: var(--wine-tx); font: 500 .92rem var(--sans); transition: background-color .2s, color .2s, border-color .2s; }
 .ex:hover { border-color: var(--wine-mut); }
 .ex[aria-current="true"] { background: var(--wine-tx); color: var(--wine); border-color: var(--wine-tx); }
 .ex:focus-visible { outline: 2px solid var(--wine-em); outline-offset: 2px; }
@@ -304,7 +304,7 @@ footer .feito b { color: var(--ink); font-weight: 600; }
   .nav__cta .entrar:hover { color: var(--lime); opacity: 1; }
   .aba { transition: background-color .2s ease, color .2s ease, border-color .2s ease; }
   .aba[aria-selected="false"]:hover { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); background: color-mix(in srgb, var(--accent) 7%, transparent); }
-  .ex:not([aria-current]):hover { background: rgba(255,255,255,.13); border-color: var(--wine-em); color: #fff; }
+  .ex:not([aria-current]):hover { background: #fff; border-color: var(--wine-em); color: var(--wine-em); }
   .plano.free .cta:hover { background: #b6da3d; }
   .plano.pago .cta:hover { background: #fff; }
   .rodape-links a:hover, footer .feito:hover b { color: var(--accent); }
