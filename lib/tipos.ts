@@ -77,6 +77,9 @@ export type Item = {
 
 export type IconeLink =
   | "instagram"
+  | "linkedin"
+  | "spotify"
+  | "tiktok"
   | "mapa"
   | "ifood"
   | "site"

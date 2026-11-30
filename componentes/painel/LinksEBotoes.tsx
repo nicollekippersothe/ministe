@@ -67,6 +67,9 @@ const TIPOS: Array<{ valor: TipoAcao | "nenhum"; rotulo: string }> = [
 const ICONES: Array<{ valor: IconeLink; rotulo: string }> = [
   { valor: "agenda", rotulo: "Agenda, para marcar horário" },
   { valor: "instagram", rotulo: "Instagram" },
+  { valor: "tiktok", rotulo: "TikTok" },
+  { valor: "linkedin", rotulo: "LinkedIn" },
+  { valor: "spotify", rotulo: "Spotify" },
   { valor: "site", rotulo: "Site ou portfólio" },
   { valor: "cardapio", rotulo: "Cardápio ou catálogo" },
   { valor: "mapa", rotulo: "Mapa" },

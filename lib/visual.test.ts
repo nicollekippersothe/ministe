@@ -4,6 +4,7 @@ import {
   contraste,
   estiloDoVisual,
   lerVisual,
+  letraSobre,
   normalizarCor,
   problemasDeCor,
   VISUAL_PADRAO,
@@ -57,4 +58,15 @@ test("estiloDoVisual só emite o que foi escolhido", () => {
   assert.equal(e["--c-fundo"], "#fafafa");
   assert.equal(e["--c-link"], "#0a58ca");
   assert.equal(e["--c-texto"], undefined);
+});
+
+test("cor do botão: letra automática lê bem, e letra fraca é reprovada", () => {
+  assert.equal(letraSobre("#ffffff"), "#161616");
+  assert.equal(letraSobre("#1f2a44"), "#ffffff");
+  const e = estiloDoVisual(lerVisual({ cores: { botao: "#1f2a44" } }));
+  assert.equal(e["--c-botao"], "#1f2a44");
+  assert.equal(e["--c-botao-texto"], "#ffffff");
+  const fraca = lerVisual({ cores: { botao: "#ffffff", botaoTexto: "#eeeeee" } });
+  assert.deepEqual(problemasDeCor(fraca.cores, "areia"), ["botaoTexto"]);
+  assert.equal(visualEfetivo(fraca, "pago", "areia").cores.botaoTexto, null);
 });

@@ -5,6 +5,7 @@ import {
   CAMPOS_DE_COR,
   type CoresVisual,
   contraste,
+  letraSobre,
   MIN_CONTRASTE,
   normalizarCor,
 } from "@/lib/visual";
@@ -33,20 +34,23 @@ export function EditorDeCores({
     Object.fromEntries(CAMPOS_DE_COR.map((c) => [c.chave, inicial[c.chave] ?? ""])),
   );
 
-  const valor = (chave: keyof typeof base | "links") =>
-    normalizarCor(cores[chave]) ?? (chave === "links" ? null : base[chave]);
+  const valor = (chave: keyof typeof base) =>
+    normalizarCor(cores[chave]) ?? base[chave];
 
   const fundo = valor("fundo")!;
   const cartao = valor("cartao")!;
   const texto = valor("texto")!;
   const destaque = valor("destaque")!;
   const links = normalizarCor(cores.links) ?? destaque;
+  const botao = normalizarCor(cores.botao) ?? texto;
+  const letraDoBotao = normalizarCor(cores.botaoTexto) ?? letraSobre(botao);
 
   const fraco = (cor: string) => contraste(cor, cartao) < MIN_CONTRASTE;
   const avisos = [
     fraco(texto) ? "o texto" : null,
     fraco(destaque) ? "o destaque" : null,
     fraco(links) ? "os links" : null,
+    contraste(letraDoBotao, botao) < MIN_CONTRASTE ? "a letra do botão" : null,
   ].filter(Boolean);
 
   return (
@@ -69,7 +73,13 @@ export function EditorDeCores({
                   disabled={desligado}
                   value={
                     normalizarCor(atual) ??
-                    (c.chave === "links" ? destaque : base[c.chave])
+                    (c.chave === "links"
+                      ? destaque
+                      : c.chave === "botao"
+                        ? texto
+                        : c.chave === "botaoTexto"
+                          ? letraDoBotao
+                          : base[c.chave])
                   }
                   onChange={(e) =>
                     setCores((v) => ({ ...v, [c.chave]: e.target.value }))
@@ -150,6 +160,12 @@ export function EditorDeCores({
             <p className="mt-3 text-sm font-medium underline" style={{ color: links }}>
               Meu Instagram
             </p>
+            <span
+              className="mt-3 flex h-10 items-center justify-center rounded-full text-sm font-semibold"
+              style={{ background: botao, color: letraDoBotao }}
+            >
+              Chamar no WhatsApp
+            </span>
           </div>
         </div>
         {avisos.length > 0 ? (

@@ -169,6 +169,64 @@ function IconeGlobo({ className }: Props) {
   );
 }
 
+function IconeLinkedin({ className }: Props) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+      className={className}
+    >
+      <rect x="3.5" y="3.5" width="17" height="17" rx="3.5" />
+      <path d="M8 11v5.5" />
+      <circle cx="8" cy="7.9" r="0.9" fill="currentColor" stroke="none" />
+      <path d="M12 16.5V11m0 2.6a2.6 2.6 0 0 1 5.2 0v2.9" />
+    </svg>
+  );
+}
+
+function IconeSpotify({ className }: Props) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+      className={className}
+    >
+      <circle cx="12" cy="12" r="9" />
+      <path d="M7 9.6c3.4-1 7-.7 10 1" />
+      <path d="M7.6 12.7c2.8-.8 5.6-.5 8.2 1" />
+      <path d="M8.2 15.5c2.2-.6 4.3-.4 6.3.7" />
+    </svg>
+  );
+}
+
+function IconeTiktok({ className }: Props) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+      className={className}
+    >
+      <path d="M14 3.5v11.2a3.7 3.7 0 1 1-3.7-3.7" />
+      <path d="M14 3.5c.3 2.4 1.9 4.1 4.5 4.3" />
+    </svg>
+  );
+}
+
 export function IconeDoLink({
   icone,
   className,
@@ -177,6 +235,9 @@ export function IconeDoLink({
   className?: string;
 }) {
   if (icone === "instagram") return <IconeInstagram className={className} />;
+  if (icone === "linkedin") return <IconeLinkedin className={className} />;
+  if (icone === "spotify") return <IconeSpotify className={className} />;
+  if (icone === "tiktok") return <IconeTiktok className={className} />;
   if (icone === "mapa") return <IconePin className={className} />;
   if (icone === "ifood" || icone === "loja")
     return <IconeSacola className={className} />;

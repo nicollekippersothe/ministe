@@ -48,8 +48,8 @@ export function BotaoAcao({
    * superficie sem anunciar efeito.
    */
   const cor = !principal
-    ? "border border-borda bg-superficie text-destaque hover:border-destaque/40"
-    : "bg-texto text-superficie shadow-[0_1px_2px_rgba(28,25,23,0.16)] hover:brightness-110";
+    ? "border border-[color:var(--c-botao,var(--c-borda))] bg-superficie text-[color:var(--c-botao,var(--c-destaque))] hover:border-destaque/40"
+    : "bg-[color:var(--c-botao,var(--c-texto))] text-[color:var(--c-botao-texto,var(--c-superficie))] shadow-[0_1px_2px_rgba(28,25,23,0.16)] hover:brightness-110";
 
   const tamanhoIcone = compacto ? "h-4 w-4" : "h-5 w-5";
   // O icone do WhatsApp fica verde no botao preto: o verde vira detalhe de

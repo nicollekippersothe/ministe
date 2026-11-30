@@ -23,6 +23,10 @@ export type CoresVisual = {
   destaque: string | null;
   /** Cor dos links da lista. Vazio segue o destaque. */
   links: string | null;
+  /** Fundo do botão principal. Vazio segue a cor do texto. */
+  botao: string | null;
+  /** Letra do botão principal. Vazio escolhe clara ou escura sozinha. */
+  botaoTexto: string | null;
 };
 
 export type Visual = {
@@ -50,10 +54,12 @@ export const CAMPOS_DE_COR: { chave: keyof CoresVisual; nome: string; dica: stri
   { chave: "texto", nome: "Cor do texto", dica: "Nome, frase e títulos." },
   { chave: "destaque", nome: "Cor de destaque", dica: "Selos, foco e detalhes." },
   { chave: "links", nome: "Cor dos links", dica: "A lista de links. Em branco, segue o destaque." },
+  { chave: "botao", nome: "Cor do botão", dica: "O botão principal, como o Chamar no WhatsApp. Em branco, segue a cor do texto." },
+  { chave: "botaoTexto", nome: "Letra do botão", dica: "Em branco, a página escolhe clara ou escura para ler bem sobre o botão." },
 ];
 
 export const VISUAL_PADRAO: Visual = {
-  cores: { fundo: null, cartao: null, texto: null, destaque: null, links: null },
+  cores: { fundo: null, cartao: null, texto: null, destaque: null, links: null, botao: null, botaoTexto: null },
   topo: "capa",
   botoes: "pilula",
 };
@@ -100,6 +106,8 @@ export function lerVisual(bruto: unknown): Visual {
       texto: normalizarCor(c.texto),
       destaque: normalizarCor(c.destaque),
       links: normalizarCor(c.links),
+      botao: normalizarCor(c.botao),
+      botaoTexto: normalizarCor(c.botaoTexto),
     },
     topo,
     botoes,
@@ -117,7 +125,7 @@ export const BASE_DO_TEMA: Record<string, { fundo: string; cartao: string; texto
   minimal: { fundo: "#f5f5f7", cartao: "#ffffff", texto: "#1d1d1f", destaque: "#1d1d1f" },
 };
 
-export type ProblemaDeCor = "texto" | "destaque" | "links";
+export type ProblemaDeCor = "texto" | "destaque" | "links" | "botaoTexto";
 
 /**
  * O que ficaria ilegível com estas cores sobre o cartão do tema.
@@ -135,7 +143,17 @@ export function problemasDeCor(cores: CoresVisual, tema: string): ProblemaDeCor[
   if (cores.destaque && contraste(cores.destaque, cartao) < MIN_CONTRASTE) ruins.push("destaque");
   if (!cores.destaque && cores.cartao && contraste(base.destaque, cartao) < MIN_CONTRASTE) ruins.push("destaque");
   if (cores.links && contraste(cores.links, cartao) < MIN_CONTRASTE) ruins.push("links");
+  // A letra do botão escolhida à mão precisa ler sobre o fundo do botão.
+  if (cores.botaoTexto) {
+    const fundoDoBotao = cores.botao ?? cores.texto ?? base.texto;
+    if (contraste(cores.botaoTexto, fundoDoBotao) < MIN_CONTRASTE) ruins.push("botaoTexto");
+  }
   return ruins;
+}
+
+/** Branco ou quase preto, o que ler melhor sobre a cor dada. */
+export function letraSobre(fundo: string): string {
+  return contraste("#ffffff", fundo) >= contraste("#161616", fundo) ? "#ffffff" : "#161616";
 }
 
 /**
@@ -160,7 +178,7 @@ export function visualEfetivo(
 
 /** As variáveis CSS que a raiz da página veste. Vazio no padrão. */
 export function estiloDoVisual(visual: Visual): Record<string, string> {
-  const { fundo, cartao, texto, destaque, links } = visual.cores;
+  const { fundo, cartao, texto, destaque, links, botao, botaoTexto } = visual.cores;
   const e: Record<string, string> = {};
   if (fundo) e["--c-fundo"] = fundo;
   if (cartao) e["--c-superficie"] = cartao;
@@ -173,6 +191,12 @@ export function estiloDoVisual(visual: Visual): Record<string, string> {
   }
   if (destaque) e["--c-destaque"] = destaque;
   if (links) e["--c-link"] = links;
+  if (botao) {
+    e["--c-botao"] = botao;
+    e["--c-botao-texto"] = botaoTexto ?? letraSobre(botao);
+  } else if (botaoTexto) {
+    e["--c-botao-texto"] = botaoTexto;
+  }
   return e;
 }
 

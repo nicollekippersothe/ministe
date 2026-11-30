@@ -299,7 +299,10 @@ create table public.links (
 
   constraint rotulo_preenchido check (length(btrim(rotulo)) between 1 and 40),
   constraint url_http check (url ~ '^https?://'),
-  constraint icone_conhecido check (icone in ('instagram', 'mapa', 'ifood', 'site', 'link'))
+  constraint icone_conhecido check (
+    icone in ('instagram', 'mapa', 'ifood', 'site', 'link', 'telefone', 'agenda',
+              'cardapio', 'loja', 'linkedin', 'spotify', 'tiktok')
+  )
 );
 
 create index links_negocio_idx on public.links (negocio_id, ordem);
