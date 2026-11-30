@@ -117,7 +117,7 @@ export function EscolhaComIcone({
         aria-controls={lista}
         aria-labelledby={`${id}-rotulo ${id}`}
         onClick={() => (aberto ? setAberto(false) : abrir())}
-        className={`${CLASSE_CAMPO} flex h-[3.4375rem] w-full items-center gap-3 pr-11 text-left`}
+        className={`${CLASSE_CAMPO} border-contorno flex h-[3.4375rem] w-full items-center gap-3 pr-11 text-left`}
       >
         <IconeDoLink icone={atual.valor} className="h-5 w-5 shrink-0 text-destaque" />
         <span className="truncate">{atual.rotulo}</span>
