@@ -664,6 +664,12 @@ passo(
   (await p.textContent('main [role="alert"]')).includes("começam com https"),
 );
 
+// Depois de uma recusa a tela devolve o que a pessoa tinha digitado, e isso
+// acontece quando o React assume a página. Preencher antes disso era perder para
+// a devolução: o campo voltava ao endereço antigo e o envio repetia a recusa.
+await p.waitForFunction(
+  () => document.querySelector("#secundaria-url")?.value === "javascript:alert(1)",
+);
 await p.fill("#secundaria-url", "bit.ly/promo");
 await p.click('button:has-text("Salvar o botão")');
 await p.waitForURL(/erro=link_encurtador/);
@@ -672,6 +678,9 @@ passo(
   (await p.textContent('main [role="alert"]')).includes("endereço completo"),
 );
 
+await p.waitForFunction(
+  () => document.querySelector("#secundaria-url")?.value === "bit.ly/promo",
+);
 await p.fill("#secundaria-url", "helena-vasques.com.br");
 await p.click('button:has-text("Salvar o botão")');
 await p.waitForURL(/salvo=botao/);
