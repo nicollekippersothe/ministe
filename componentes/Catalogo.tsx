@@ -108,10 +108,13 @@ function Cartao({
   item,
   negocio,
   deitado,
+  linhaInteira = false,
 }: {
   item: Item;
   negocio: Negocio;
   deitado: boolean;
+  /** O último de uma lista ímpar ocupa as duas colunas, sem deixar buraco. */
+  linhaInteira?: boolean;
 }) {
   const mensagem = mensagemDoItem(negocio.mensagemItem, item.titulo);
   const temFoto = item.fotos.length > 0;
@@ -136,6 +139,8 @@ function Cartao({
   return (
     <li
       className={`relative flex flex-col overflow-hidden rounded-2xl border border-borda bg-fundo ${
+        linhaInteira ? "sm:col-span-2" : ""
+      } ${
         deitado
           ? `sm:min-h-[9rem] ${temFoto ? "sm:pl-[38%]" : ""}`
           : "h-full"
@@ -225,14 +230,23 @@ export function Catalogo({ negocio }: { negocio: Negocio }) {
         deitado ? "" : "sm:grid-cols-2 sm:gap-5"
       }`}
     >
-      {itens.map((item) => (
-        <Cartao
-          key={item.id}
-          item={item}
-          negocio={negocio}
-          deitado={deitado}
-        />
-      ))}
+      {itens.map((item, i) => {
+        /*
+         * Com três, cinco ou sete itens a última célula da grade ficava vazia,
+         * um buraco do tamanho de um cartão ao lado do último item. Deitado, ele
+         * usa a linha inteira, e a grade fecha sem inventar item nenhum.
+         */
+        const sobra = !deitado && itens.length % 2 === 1 && i === itens.length - 1;
+        return (
+          <Cartao
+            key={item.id}
+            item={item}
+            negocio={negocio}
+            deitado={deitado || sobra}
+            linhaInteira={sobra}
+          />
+        );
+      })}
     </ul>
   );
 }
