@@ -84,7 +84,7 @@ const CORPO = `<svg width="0" height="0" style="position:absolute" aria-hidden="
   <div class="noite">
     <section class="aparencia" id="segmentos"><div class="shell">
       <div class="ap">
-        <h2 class="t-h3 ap__tit">Uma página profissional <em>para o seu ofício.</em></h2>
+        <h2 class="t-h3 ap__tit">Uma página à altura <em>do seu ofício.</em></h2>
         <div class="palco ap__pal">
           <div class="fone">
             <span class="fone__ilha" aria-hidden="true"></span>
@@ -94,7 +94,7 @@ const CORPO = `<svg width="0" height="0" style="position:absolute" aria-hidden="
           </div>
         </div>
         <div class="ap__ctl">
-          <p class="ap__txt">Psicóloga, tatuador, massoterapeuta, confeiteira, professora de canto: escolha um ofício e veja a página pronta, do jeito que o cliente abre no celular. Cada profissional define o visual e coloca serviços, preços, fotos, horários de atendimento, endereço e links, com um botão de WhatsApp que já abre a conversa escrita.</p>
+          <p class="ap__txt">Artista, professora, personal, bailarina, terapeuta: o seu trabalho ganha uma página profissional, com cara de estúdio. Escolha um ofício e veja o resultado pronto no celular. Aulas, sessões e obras aparecem com preço, fotos, horários, endereço e links, e o botão de WhatsApp já abre a conversa escrita.</p>
           <ul class="ap__exemplos" aria-label="Ofícios com página de exemplo">
             <li><a class="ex" href="/nara-bittencourt" data-i="0" aria-current="true" title="Ver a página de exemplo de astrologia">Astrologia</a></li>
             <li><a class="ex" href="/teo-sarmento" data-i="1" title="Ver a página de exemplo de tatuagem">Tatuagem</a></li>
