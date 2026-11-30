@@ -91,7 +91,7 @@ const escuro = `<style>${css("#0d0c0b", "#f5f1e8", "#d98a99")}</style>
 const X_MAR = 1200 - 8 * S_LUZ;
 const VAO_L = X_MAR + 8 * S_LUZ;
 const VAO_R = X_MAR + 13.2 * S_LUZ;
-const marsala = `<style>${css("#6f2f3b", "#ffffff", "#ffffff")}</style>
+const marsala = `<style>${css("#6f2f3b", "#ffffff", "#1b1b1b")}</style>
 <svg viewBox="0 0 2400 1350">
   <defs>
     <linearGradient id="chao" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d9a0" stop-opacity=".8"/><stop offset="1" stop-color="#f3d9a0" stop-opacity="0"/></linearGradient>
