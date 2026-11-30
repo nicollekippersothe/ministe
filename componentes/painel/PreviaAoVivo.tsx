@@ -1,3 +1,7 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
 /**
  * A sua página de verdade, ao lado do formulário, no computador.
  *
@@ -23,6 +27,50 @@
  * momento em que o dado de verdade muda.
  */
 export function PreviaAoVivo({ chave }: { chave: string }) {
+  /*
+   * Escolher o formato do topo, o desenho dos botões, a letra ou uma cor atualiza a
+   * prévia na hora, antes do Salvar. A tela de Aparência tem esses campos, e
+   * o ouvinte reage a eles onde estiverem: os outros painéis não têm nenhum, e
+   * para eles nada muda. O valor viaja na URL do iframe, e a página de prévia
+   * o lê como rascunho em memória (app/painel/previa/page.tsx).
+   */
+  const [rascunho, setRascunho] = useState("");
+
+  useEffect(() => {
+    let espera: ReturnType<typeof setTimeout> | undefined;
+    // As cores chegam em rajada enquanto o dedo arrasta no seletor, então a
+    // prévia espera um instante antes de recarregar.
+    function cor(e: Event) {
+      const { name, valor } = (e as CustomEvent<{ name: string; valor: string }>).detail;
+      clearTimeout(espera);
+      espera = setTimeout(() => {
+        setRascunho((antes) => {
+          const p = new URLSearchParams(antes);
+          p.set(name, valor);
+          return p.toString();
+        });
+      }, 350);
+    }
+    window.addEventListener("escolha-do-painel", cor);
+    const CAMPOS = ["topo", "botoes", "fonte", "tema"];
+    function mudou(e: Event) {
+      const alvo = e.target;
+      if (!(alvo instanceof HTMLInputElement) || alvo.type !== "radio") return;
+      if (!CAMPOS.includes(alvo.name) || !alvo.checked) return;
+      setRascunho((antes) => {
+        const p = new URLSearchParams(antes);
+        p.set(alvo.name, alvo.value);
+        return p.toString();
+      });
+    }
+    document.addEventListener("change", mudou);
+    return () => {
+      document.removeEventListener("change", mudou);
+      window.removeEventListener("escolha-do-painel", cor);
+      clearTimeout(espera);
+    };
+  }, []);
+
   return (
     <div className="hidden lg:sticky lg:top-8 lg:block">
       <p className="mb-3 text-sm font-medium text-suave">A sua página agora</p>
@@ -41,7 +89,7 @@ export function PreviaAoVivo({ chave }: { chave: string }) {
       <div className="mx-auto w-[300px] max-w-full rounded-[2.6rem] bg-neutral-900 p-[3px] shadow-[0_24px_60px_-18px_rgba(0,0,0,0.4)]">
         <iframe
           key={chave}
-          src="/painel/previa?nua=1"
+          src={`/painel/previa?nua=1${rascunho ? `&${rascunho}` : ""}`}
           title="Prévia da sua página"
           loading="lazy"
           className="h-[600px] w-full rounded-[2.4rem] border-0 bg-fundo"

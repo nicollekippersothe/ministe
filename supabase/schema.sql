@@ -152,7 +152,7 @@ create table public.negocios (
   constraint categoria_livre_tamanho check (
     categoria_livre is null or length(btrim(categoria_livre)) between 2 and 40
   ),
-  constraint tema_conhecido check (tema in ('areia', 'noite', 'menta')),
+  constraint tema_conhecido check (tema in ('areia', 'noite', 'menta', 'cosmico', 'minimal')),
   constraint fonte_conhecida check (
     fonte in ('moderno', 'editorial', 'artesanal', 'marcante', 'direto', 'playfair', 'lora', 'cormorant', 'dmserif', 'baskerville', 'fatface', 'bebas', 'oswald', 'montserrat', 'poppins', 'raleway', 'quicksand', 'nunito', 'grotesk', 'syne', 'manrope', 'outfit', 'sora', 'lexend', 'josefin', 'caveat', 'pacifico', 'dancing', 'fredoka', 'bitter', 'robotoslab', 'cinzel', 'alfaslab', 'youngserif', 'prata')
   ),
