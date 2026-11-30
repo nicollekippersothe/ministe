@@ -84,22 +84,24 @@ const escuro = `<style>${css("#0d0c0b", "#f5f1e8", "#d98a99")}</style>
   ${porta(X_ESC, S_LUZ, "#f5f1e8", true)}
 </svg>${nome("left:1500px;top:850px")}`;
 
-// 6. Marsala: a porta única sobre o fundo da marca, com um sol atrás dela.
-// Sem fio de ouro: o chão se separa do ar por um tom mais fundo, e a luz que
-// sai do vão é o que cai sobre ele.
+// 6. Marsala: a sala toda de uma cor só, a porta preta e a luz só dentro do vão,
+// escorrendo para fora pelo chão. Sem halo, sem fio, sem tom de chão. O feixe
+// não tem desfoque: a borda é reta, nasce na largura do vão e só se apaga
+// pela transparência, para não sobrar rebarba ao lado da porta.
 const X_MAR = 1200 - 8 * S_LUZ;
-const marsala = `<style>${css("#8f4451", "#f5f1e8", "#f0cf8e")}</style>
+const VAO_L = X_MAR + 8 * S_LUZ;
+const VAO_R = X_MAR + 13.2 * S_LUZ;
+const marsala = `<style>${css("#6f2f3b", "#ffffff", "#ffffff")}</style>
 <svg viewBox="0 0 2400 1350">
   <defs>
-    <linearGradient id="luz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8a867"/><stop offset="1" stop-color="#f7e0a8"/></linearGradient>
-    <radialGradient id="sol"><stop offset="0" stop-color="#f0cf8e" stop-opacity=".95"/><stop offset=".62" stop-color="#e3a56d" stop-opacity=".55"/><stop offset="1" stop-color="#8f4451" stop-opacity="0"/></radialGradient>
-    <linearGradient id="chao" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7e0a8" stop-opacity=".9"/><stop offset="1" stop-color="#f7e0a8" stop-opacity="0"/></linearGradient>
-    <filter id="suave" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="10"/></filter>
+    <linearGradient id="chao" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d9a0" stop-opacity=".8"/><stop offset="1" stop-color="#f3d9a0" stop-opacity="0"/></linearGradient>
+    <clipPath id="abaixo"><rect x="0" y="${CHAO}" width="2400" height="450"/></clipPath>
   </defs>
-  <circle cx="1200" cy="640" r="560" fill="url(#sol)"/>
-  <rect x="0" y="${CHAO}" width="2400" height="450" fill="#6f2f3b"/>
-  <polygon filter="url(#suave)" points="${X_MAR + 8 * S_LUZ},${CHAO} ${X_MAR + 13.2 * S_LUZ},${CHAO} ${X_MAR + 13.2 * S_LUZ + 420},1350 ${X_MAR + 8 * S_LUZ - 300},1350" fill="url(#chao)"/>
-  ${porta(X_MAR, S_LUZ, "#1b1b1b", true)}
+  <polygon clip-path="url(#abaixo)" points="${VAO_L},${CHAO} ${VAO_R},${CHAO} ${VAO_R + 380},1350 ${VAO_L - 260},1350" fill="url(#chao)"/>
+  <g transform="translate(${X_MAR - 4 * S_LUZ} ${CHAO - 21 * S_LUZ}) scale(${S_LUZ})">
+    <path d="M12 21 V3.1 a7.9 7.9 0 0 1 7.9 7.9 V21 z" fill="#f3d9a0"/>
+    <path d="${caminho}" fill="#1b1b1b" fill-rule="evenodd"/>
+  </g>
 </svg>${nome("left:200px;top:965px")}`;
 
 mkdirSync("public/marca", { recursive: true });
