@@ -44,12 +44,12 @@ const LIMITE_DEITADO = 2;
  *
  * O quadro era sempre 4 por 3 com `object-cover`, e uma captura de tela larga
  * (um produto digital, uma página, um print) saía com as pontas cortadas e o
- * texto pela metade. Agora o quadro acompanha a imagem, e só as muito largas ou
- * muito altas ganham uma faixa neutra (`object-contain`) em vez de corte.
+ * texto pela metade. Agora o quadro acompanha a imagem, e só as extremas (mais largas que 3 por 1 ou mais altas que 4 por 5) ganham
+ * uma faixa neutra (`object-contain`) em vez de corte.
  */
 function proporcaoDoQuadro(largura: number | null, altura: number | null): number {
   if (!largura || !altura) return 4 / 3;
-  return Math.min(1.91, Math.max(0.8, largura / altura));
+  return Math.min(3, Math.max(0.8, largura / altura));
 }
 
 /** Imagem larga não deita ao lado do texto, porque a lateral cortaria as pontas. */
