@@ -21,6 +21,9 @@ import type { IconeLink } from "@/lib/tipos";
  */
 export const ICONES_DE_LINK: Array<{ valor: IconeLink; rotulo: string }> = [
   { valor: "instagram", rotulo: "Instagram" },
+  { valor: "tiktok", rotulo: "TikTok" },
+  { valor: "linkedin", rotulo: "LinkedIn" },
+  { valor: "spotify", rotulo: "Spotify" },
   { valor: "site", rotulo: "Site ou portfólio" },
   { valor: "mapa", rotulo: "Mapa" },
   { valor: "ifood", rotulo: "iFood ou delivery" },

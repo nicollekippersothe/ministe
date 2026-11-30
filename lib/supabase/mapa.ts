@@ -1,4 +1,5 @@
 import { planoValido } from "../plano.ts";
+import { lerVisual, visualTemEscolha } from "../visual.ts";
 import { caminhoGuardado, enderecoPublico, limitarFoco } from "./imagens.ts";
 import type {
   Acao,
@@ -150,6 +151,8 @@ export function paraNegocio(linha: Linha): Negocio {
     // salvamento, do mesmo jeito que o ponto focal da capa.
     fundo: (linha.fundo as Negocio["fundo"]) ?? "liso",
     fonte: (linha.fonte as Negocio["fonte"]) ?? "moderno",
+    // Coluna `visual` (correção 017): linha sem ela vale o padrão do tema.
+    visual: linha.visual ? lerVisual(linha.visual) : undefined,
     categoria: texto(linha.categoria),
     categoriaLivre: texto(linha.categoria_livre),
     /*
@@ -226,6 +229,16 @@ export function paraLinha(n: Negocio): Linha {
       : {}),
     tema: n.tema,
     fonte: n.fonte,
+    /*
+     * Só entra quando a página já passou pela personalização, pelo mesmo motivo
+     * do ponto focal: a correção 017 é aplicada à mão, e mandar coluna que
+     * ainda não existe travaria todo salvamento do painel. A leitura devolve
+     * `undefined` para quem nunca personalizou, e essa pessoa salva como
+     * sempre salvou. Voltar ao padrão grava nulo e limpa a coluna.
+     */
+    ...(n.visual === undefined
+      ? {}
+      : { visual: visualTemEscolha(n.visual) ? n.visual : null }),
     categoria: n.categoria,
     categoria_livre: n.categoriaLivre,
     acao_principal: n.acaoPrincipal,

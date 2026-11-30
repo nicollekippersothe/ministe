@@ -40,3 +40,12 @@ test("o instante do vencimento já conta como vencido", () => {
   assert.equal(planoValido("pago", new Date(Date.now() - 1).toISOString()), "gratuito");
   assert.equal(planoValido("pago", new Date(Date.now() + 5000).toISOString()), "pago");
 });
+
+test("catálogo, horários e aparência são do plano pago", async () => {
+  const { podeCatalogo, podeHorarios, podePersonalizar } = await import("./plano.ts");
+  for (const f of [podeCatalogo, podeHorarios, podePersonalizar]) {
+    assert.equal(f("pago"), true);
+    assert.equal(f("gratuito"), false);
+    assert.equal(f(""), false);
+  }
+});

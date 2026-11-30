@@ -88,7 +88,7 @@ export default async function LayoutPainel({
           com `sticky`, rolando por dentro quando a navegação passa da altura da
           janela.
         */}
-        <aside className="hidden lg:flex lg:w-[17rem] lg:shrink-0 lg:flex-col lg:border-r lg:border-borda lg:bg-superficie/40">
+        <aside className="hidden lg:flex lg:w-[18.5rem] lg:shrink-0 lg:flex-col lg:border-r lg:border-borda lg:bg-superficie/40">
           <div className="sticky top-0 flex max-h-dvh flex-col gap-6 overflow-y-auto px-5 py-6">
             {/* -my-2 devolve o espaço que a altura de alvo toma: o logotipo é
                 um link para /painel, então o dedo precisa dos 44 pixels. */}

@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { BarraAcoes, BotaoAcao, respiroDaBarra } from "./BarraAcoes";
 import { Contagem } from "./Contagem";
 import { Capa } from "./Capa";
@@ -13,7 +14,9 @@ import { receitaDe } from "@/lib/categorias";
 import { EditavelNaPrevia } from "./EditavelNaPrevia";
 import { combinacao, FONTE_PADRAO, podeEscolherFonte } from "@/lib/fontes";
 import { localBusiness } from "@/lib/jsonld";
+import { podeCatalogo, podeHorarios } from "@/lib/plano";
 import type { Negocio } from "@/lib/tipos";
+import { estiloDoVisual, visualEfetivo } from "@/lib/visual";
 
 /**
  * A pagina publica inteira. Na etapa 3 a rota /[slug] passa a chamar isto
@@ -33,10 +36,11 @@ import type { Negocio } from "@/lib/tipos";
  * entre os dois. Assim o que foi testado no celular continua valendo.
  */
 export function PaginaPublica({
-  negocio,
+  negocio: gravado,
   urlBase,
   contar = false,
   lapis = false,
+  vitrine = false,
 }: {
   negocio: Negocio;
   urlBase: string;
@@ -53,7 +57,49 @@ export function PaginaPublica({
    * painel liga: a página pública nunca leva o lápis.
    */
   lapis?: boolean;
+  /**
+   * Libera catálogo, horários e aparência independente do plano, para as
+   * páginas de exemplo. Elas existem para mostrar o produto inteiro funcionando,
+   * e continuam no plano gratuito para o rodapé de assinatura aparecer. Só
+   * `app/[slug]/page.tsx` liga, e só para os exemplos e sem banco ligado.
+   */
+  vitrine?: boolean;
 }) {
+  /*
+   * Catálogo e horários são do plano pago, e a conferência é feita aqui, no
+   * render, com o plano já resolvido por `planoValido`. Quem assinou, montou o
+   * catálogo e deixou o plano vencer segue com tudo guardado, e a página só
+   * deixa de mostrar: no dia em que assinar de novo, volta como estava. O
+   * `negocio` daqui para baixo (seções, selo, barra e JSON-LD) já é a versão
+   * conferida, então nenhuma peça precisa repetir a regra.
+   */
+  const negocio: Negocio = {
+    ...gravado,
+    itens: vitrine || podeCatalogo(gravado.plano) ? gravado.itens : [],
+    horarios: vitrine || podeHorarios(gravado.plano) ? gravado.horarios : [],
+  };
+  const visual = visualEfetivo(
+    gravado.visual,
+    vitrine ? "pago" : gravado.plano,
+    gravado.tema,
+  );
+  /*
+   * Dentro do cartão, `bg-fundo` quer dizer "um tom ao lado do cartão" (o
+   * item do catálogo, a chapa de links), e nunca a parede. Com a parede em
+   * outra cor, o item herdaria o azul da parede e o texto sumiria. Quando há
+   * cor própria, o cartão redefine `--c-fundo` como o tom dele mesmo, e a barra
+   * de baixo, que fica fora do cartão, assume a cor do cartão.
+   */
+  const personalizado = Object.values(visual.cores).some(Boolean);
+  const dentroDoCartao = personalizado
+    ? ({
+        "--c-fundo":
+          "color-mix(in srgb, var(--c-texto) 4%, var(--c-superficie))",
+      } as CSSProperties)
+    : undefined;
+  const barra = personalizado
+    ? ({ "--c-fundo": "var(--c-superficie)" } as CSSProperties)
+    : undefined;
   const temItens = negocio.itens.some((i) => i.ativo);
   const temGaleria = negocio.galeria.length > 0;
   const temLinks = negocio.links.length > 0;
@@ -128,7 +174,9 @@ export function PaginaPublica({
       data-fundo={negocio.fundo === "liso" ? undefined : negocio.fundo}
       data-fonte={fonte.chave}
       data-conta={contar ? negocio.slug : undefined}
-      className={`marca min-h-dvh bg-fundo ${fonte.classe}`}
+      data-botoes={visual.botoes === "pilula" ? undefined : visual.botoes}
+      style={estiloDoVisual(visual) as CSSProperties}
+      className={`marca flow-root min-h-dvh bg-fundo ${fonte.classe}`}
     >
       <script
         type="application/ld+json"
@@ -152,6 +200,7 @@ export function PaginaPublica({
         container de rolagem, entao o grude volta a valer contra a janela.
       */}
       <main
+        style={dentroDoCartao}
         className={`mx-auto w-full max-w-[34rem] overflow-clip bg-superficie ${respiro} sm:my-8 sm:rounded-3xl sm:border sm:border-borda sm:shadow-[0_1px_3px_rgba(28,25,23,0.06),0_12px_36px_-12px_rgba(28,25,23,0.14)] lg:max-w-5xl lg:pb-0 xl:max-w-6xl`}
       >
         <div className="lg:grid lg:grid-cols-[19rem_1fr] lg:items-start lg:gap-0 xl:grid-cols-[21rem_1fr]">
@@ -219,7 +268,7 @@ export function PaginaPublica({
       </main>
 
       {/* No monitor as acoes ja estao na coluna da esquerda, sempre a vista. */}
-      <div className="lg:hidden">
+      <div className="lg:hidden" style={barra}>
         <BarraAcoes negocio={negocio} />
       </div>
 

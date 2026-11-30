@@ -31,3 +31,24 @@ export function planoValido(plano: string, expiraEm: string | null): Plano {
 
   return ate > Date.now() ? "pago" : "gratuito";
 }
+
+/**
+ * O que só o plano pago libera na página.
+ *
+ * Três recursos, uma regra: catálogo, horários e a aparência (cores e formato
+ * do topo) valem enquanto o plano estiver pago. A página pública confere no
+ * render com o plano já resolvido por `planoValido`, e o painel confere na
+ * tela e na gravação. O conteúdo gravado nunca é apagado: quem volta ao
+ * gratuito deixa de mostrar, e quem assina de novo reencontra tudo no lugar.
+ */
+export function podeCatalogo(plano: string): boolean {
+  return plano === "pago";
+}
+
+export function podeHorarios(plano: string): boolean {
+  return plano === "pago";
+}
+
+export function podePersonalizar(plano: string): boolean {
+  return plano === "pago";
+}

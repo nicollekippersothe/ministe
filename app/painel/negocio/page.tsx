@@ -9,7 +9,7 @@ import {
   Botao,
   Escolha,
   Grupo,
-  Marcar,
+  GrupoRecolhivel,
   Texto,
 } from "@/componentes/painel/Campos";
 import { BlocoDoWhatsapp } from "@/componentes/painel/BlocoDoWhatsapp";
@@ -22,15 +22,6 @@ import { configurado } from "@/lib/supabase/config";
 import { exigirLogin } from "@/app/painel/vitrine";
 
 export const dynamic = "force-dynamic";
-
-const TITULOS_CATALOGO = [
-  { valor: "Catálogo", rotulo: "Catálogo" },
-  { valor: "Cardápio", rotulo: "Cardápio" },
-  { valor: "Serviços", rotulo: "Serviços" },
-  { valor: "Produtos", rotulo: "Produtos" },
-  { valor: "Aulas e planos", rotulo: "Aulas e planos" },
-  { valor: "Atendimentos", rotulo: "Atendimentos" },
-];
 
 const FUSOS = [
   { valor: "America/Sao_Paulo", rotulo: "Brasília (a maior parte do país)" },
@@ -132,6 +123,27 @@ export default async function Informacoes({
       <h1 className="titulo mt-2 text-2xl text-texto">
         Informações do negócio
       </h1>
+      <p className="mt-2 max-w-prose text-sm leading-relaxed text-suave">
+        As partes aparecem na ordem em que estão na sua página. Catálogo,
+        horários e aparência têm tela própria, no menu do painel.
+      </p>
+      <nav aria-label="Nesta tela" className="mt-4 flex flex-wrap gap-2">
+        {[
+          ["#imagens", "Imagens"],
+          ["#nome", "Nome e frase"],
+          ["#whatsapp", "WhatsApp"],
+          ["#endereco", "Endereço"],
+          ["#link", "Link e fuso"],
+        ].map(([href, rotulo]) => (
+          <a
+            key={href}
+            href={href}
+            className="inline-flex min-h-11 items-center rounded-full border border-borda bg-superficie px-4 text-sm font-medium text-texto"
+          >
+            {rotulo}
+          </a>
+        ))}
+      </nav>
 
       {/*
         Só a recusa sai no alto, e é o lugar dela: ela vale para a tela toda e
@@ -179,8 +191,8 @@ export default async function Informacoes({
         />
       </section>
 
-      <form action={salvarBasico} className="mt-8 flex flex-col gap-8">
-        <Grupo titulo="Sobre o negócio">
+      <form action={salvarBasico} className="mt-8 flex flex-col gap-10">
+        <Grupo titulo="Nome e frase">
           <Texto
             id="nome"
             rotulo="Nome do negócio"
@@ -190,25 +202,6 @@ export default async function Informacoes({
             maxLength={80}
             autoComplete="organization"
           />
-          {/*
-            O link da página, editável. Ela ficava presa no endereço escolhido
-            no cadastro, sem jeito de trocar. Muda o endereço público, e o
-            antigo continua levando para a página, então trocar aqui não perde
-            o link que já foi mandado para alguém. A conferência de formato,
-            reserva e disponibilidade acontece em salvarBasico.
-          */}
-          <Texto
-            id="slug"
-            rotulo="O link da sua página"
-            dica={`Hoje ele é ${DOMINIO_PUBLICO}/${negocio.slug}. Trocar aqui muda o endereço, e o antigo continua levando para cá.`}
-            valor={negocio.slug}
-            autoCapitalize="none"
-            autoComplete="off"
-            autoCorrect="off"
-            spellCheck={false}
-            inputMode="url"
-            maxLength={30}
-          />
           <AreaTexto
             id="frase"
             rotulo="Uma frase curta"
@@ -217,43 +210,17 @@ export default async function Informacoes({
             valor={negocio.frase}
             maxLength={160}
           />
-          {/*
-            O fuso mora aqui, e saiu do bloco de endereço de propósito: ele
-            manda no selo de aberto e fechado, que a página mostra para quem
-            atende de qualquer lugar. Dentro da dobra do endereço, quem trabalha
-            online passaria direto por ele e a hora do selo ficaria a de
-            Brasília para quem atende no Acre.
-          */}
-          <Escolha
-            id="fuso"
-            rotulo="Fuso horário"
-            dica="Define a hora usada no selo de aberto e fechado."
-            valor={negocio.fuso}
-            opcoes={FUSOS}
-          />
         </Grupo>
 
-        <Grupo titulo="WhatsApp e catálogo" duplo>
-          {/*
-            O campo do número e as duas prévias saíram juntos para um
-            componente só. O motivo está escrito lá: enquanto as prévias liam o
-            número gravado, digitar não mexia no desenho, e o botão só aparecia
-            depois de uma ida ao servidor.
-          */}
+        {/*
+          O WhatsApp vem logo depois do nome, na ordem em que a página mostra:
+          quem chega lê quem você é e já pode chamar. O campo do número e as
+          duas prévias do botão saíram juntos para um componente só, porque
+          enquanto as prévias liam o número gravado, digitar não mexia no
+          desenho.
+        */}
+        <Grupo titulo="WhatsApp">
           <BlocoDoWhatsapp negocio={negocio} />
-          <Escolha
-            id="tituloCatalogo"
-            rotulo="Nome dessa seção na página"
-            dica="Nem todo negócio tem cardápio. Escolha o nome que faz sentido para o seu."
-            valor={negocio.tituloCatalogo}
-            opcoes={TITULOS_CATALOGO}
-          />
-          <Marcar
-            id="mostrarPrecos"
-            rotulo="Mostrar preços na página"
-            dica="Desmarcado, o preço fica guardado, mesmo nos itens que já têm preço preenchido."
-            marcado={negocio.mostrarPrecos}
-          />
         </Grupo>
 
         <EscolhaDoEndereco key={chaveDoEndereco} inicial={enderecoNaPagina}>
@@ -317,6 +284,40 @@ export default async function Informacoes({
             inputMode="url"
           />
         </EscolhaDoEndereco>
+
+        {/*
+          O link e o fuso ficam por último e recolhidos: quem já escolheu o
+          endereço no cadastro raramente volta aqui, e o fuso só interessa a
+          quem atende fora do horário de Brasília. Abre sozinho quando o servidor
+          recusou o link, para a frase aparecer junto do campo.
+        */}
+        <div id="link" className="scroll-mt-32">
+          <GrupoRecolhivel
+            titulo="Link da página e fuso horário"
+            resumo={`${DOMINIO_PUBLICO}/${negocio.slug}`}
+            aberto={(params.erro ?? "").startsWith("slug_")}
+          >
+            <Texto
+              id="slug"
+              rotulo="O link da sua página"
+              dica={`Hoje ele é ${DOMINIO_PUBLICO}/${negocio.slug}. Trocar aqui muda o endereço, e o antigo continua levando para cá.`}
+              valor={negocio.slug}
+              autoCapitalize="none"
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
+              inputMode="url"
+              maxLength={30}
+            />
+            <Escolha
+              id="fuso"
+              rotulo="Fuso horário"
+              dica="Define a hora do selo de aberto e fechado, quando a página tem horários."
+              valor={negocio.fuso}
+              opcoes={FUSOS}
+            />
+          </GrupoRecolhivel>
+        </div>
 
         <BarraSalvar
           recado={

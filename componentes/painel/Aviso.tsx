@@ -22,6 +22,11 @@ export const MENSAGENS: Record<string, string> = {
   whatsapp: "Confira o WhatsApp. Informe o DDD e o número completo.",
   estado: "O estado é a sigla de duas letras, por exemplo SP.",
   cep: "O CEP tem oito dígitos, por exemplo 04113-000.",
+  cor_formato: "Escreva a cor com # e seis letras ou números, por exemplo #8f4451.",
+  cor_texto: "A cor do texto fica apagada sobre o fundo do cartão. Escolha uma mais forte para a leitura ficar confortável.",
+  cor_destaque: "A cor de destaque fica apagada sobre o fundo do cartão. Escolha uma mais forte.",
+  cor_botaoTexto: "A letra do botão fica apagada sobre a cor do botão. Escolha uma mais forte, ou deixe em branco para a página escolher.",
+  cor_links: "A cor dos links fica apagada sobre o fundo do cartão. Escolha uma mais forte.",
 };
 
 /**

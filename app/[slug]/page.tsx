@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PaginaPublica } from "@/componentes/PaginaPublica";
 import { porSlug } from "@/lib/dados";
+import { EXEMPLOS } from "@/lib/exemplos";
+import { configurado } from "@/lib/supabase/config";
 import { urlBase } from "@/lib/site";
 
 /**
@@ -37,7 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const titulo = local ? `${negocio.nome} em ${local}` : negocio.nome;
   const descricao =
     negocio.frase ??
-    `Horário, endereço e contato de ${negocio.nome}${local ? ` em ${local}` : ""}.`;
+    `Contato e endereço de ${negocio.nome}${local ? ` em ${local}` : ""}.`;
 
   return {
     metadataBase: new URL(urlBase),
@@ -67,5 +69,10 @@ export default async function Pagina({ params }: Props) {
 
   // `contar` só aqui: a prévia do painel renderiza a mesma página, e sem esta
   // separação o dono inflaria os próprios números só de conferir.
-  return <PaginaPublica negocio={negocio} urlBase={urlBase} contar />;
+  // As páginas de exemplo mostram o produto inteiro. Com banco ligado nenhuma
+  // página é exemplo, então a exceção só existe sem Supabase.
+  const vitrine = !configurado && EXEMPLOS.some((e) => e.slug === negocio.slug);
+  return (
+    <PaginaPublica negocio={negocio} urlBase={urlBase} contar vitrine={vitrine} />
+  );
 }

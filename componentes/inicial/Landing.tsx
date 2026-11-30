@@ -171,7 +171,7 @@ const CORPO = `<svg width="0" height="0" style="position:absolute" aria-hidden="
         <a class="cta" href="#comecar">Criar grátis</a>
         <ul class="bens">
           <li>A sua página no ar, com o seu endereço</li>
-          <li>Até ${ITENS_NO_CATALOGO.gratuito} itens no catálogo, com foto e preço</li>
+          <li>Galeria de fotos e o botão de WhatsApp com a conversa já escrita</li>
           <li>5 temas e 5 texturas para escolher</li>
           <li>Um relatório de quantas pessoas abriram a página, a cada 7 dias</li>
         </ul>
@@ -183,7 +183,9 @@ const CORPO = `<svg width="0" height="0" style="position:absolute" aria-hidden="
         <a class="cta" href="#comecar">Assinar</a>
         <ul class="bens forte">
           <li>Tudo do plano grátis, e mais</li>
-          <li>Até ${ITENS_NO_CATALOGO.pago} itens no catálogo</li>
+          <li>Catálogo com até ${ITENS_NO_CATALOGO.pago} itens, com foto e preço</li>
+          <li>Horários da semana, com o selo de aberto agora</li>
+          <li>Cores, formato do topo e botões do seu jeito</li>
           <li>A letra da sua marca, entre 5 combinações</li>
           <li>Os números dia a dia, com a origem de cada visita</li>
         </ul>

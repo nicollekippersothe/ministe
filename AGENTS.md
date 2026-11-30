@@ -100,6 +100,15 @@ npm run logos     # redesenha os monogramas dos negócios de exemplo
   senão o Next baixa todas em toda rota. Só o CSS aplicado puxa o arquivo.
 - `lib/acoes.ts` resolve os botões do rodapé. O WhatsApp é o padrão, não a
   única opção: dá para apontar o principal para iFood, agenda ou qualquer link.
+- `lib/plano.ts` também diz o que é do plano pago: catálogo, horários e
+  aparência (`podeCatalogo`, `podeHorarios`, `podePersonalizar`). A página
+  pública confere no render e o painel confere na tela e na gravação. O que já
+  estava guardado nunca é apagado: no gratuito some da página, e volta ao
+  assinar. As páginas de exemplo mostram tudo (`vitrine` em `PaginaPublica`).
+- `lib/visual.ts` é a aparência do plano pago: cinco cores, formato do topo e
+  desenho dos botões, com a conta de contraste que descarta cor ilegível. Mora
+  na coluna `visual` (correção `supabase/correcoes/017-visual.sql`, aplicar
+  antes de publicar o código). A tela é `app/painel/aparencia`.
 - `lib/slug.ts` tem as regras do endereço, espelhando as duas listas do banco:
   a de rotas reservadas e a de palavras que fazem o endereço parecer banco ou
   cobrança, conferida por pedaço separado por hífen.

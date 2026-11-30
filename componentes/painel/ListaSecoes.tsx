@@ -13,7 +13,7 @@ import { SECOES } from "./secoes";
  * coluna fixa do computador todas ficam sempre à vista, e sem a marcação a
  * pessoa perde a referência de onde está.
  */
-export function ListaSecoes() {
+export function ListaSecoes({ pagas = [] }: { pagas?: string[] }) {
   const caminho = usePathname();
 
   return (
@@ -35,7 +35,14 @@ export function ListaSecoes() {
                 <s.Icone className="h-5 w-5" />
               </span>
               <span className="flex-1">
-                <span className="block font-medium text-texto">{s.titulo}</span>
+                <span className="flex items-center gap-2 font-medium text-texto">
+                  {s.titulo}
+                  {pagas.includes(s.href) ? (
+                    <span className="shrink-0 whitespace-nowrap rounded-full bg-fechado-fundo px-2 py-0.5 text-xs font-medium text-fechado-texto">
+                      Plano completo
+                    </span>
+                  ) : null}
+                </span>
                 {/*
                   O resumo apresenta a seção para quem chega pela primeira vez.
                   Na coluna lateral ele vira repetição: a pessoa já está dentro

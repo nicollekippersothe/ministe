@@ -24,11 +24,11 @@ export function LinksExtras({ negocio }: { negocio: Negocio }) {
             href={link.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="chapa flex min-h-14 items-center gap-3.5 px-4 py-3.5 text-texto"
+            className="chapa flex min-h-14 items-center gap-3.5 px-4 py-3.5 text-[color:var(--c-link,var(--c-texto))]"
           >
             <IconeDoLink
               icone={link.icone}
-              className="h-[1.1rem] w-[1.1rem] shrink-0 text-suave"
+              className="h-[1.1rem] w-[1.1rem] shrink-0 text-[color:var(--c-link,var(--c-suave))]"
             />
             <span className="flex-1 text-[0.95rem] font-medium">
               {link.rotulo}

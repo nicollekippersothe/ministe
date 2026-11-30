@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { posicaoDoFoco } from "@/lib/supabase/imagens";
 import type { Negocio } from "@/lib/tipos";
+import { visualEfetivo } from "@/lib/visual";
 
 export function Capa({
   negocio,
@@ -19,9 +20,17 @@ export function Capa({
   apenasCapa?: boolean;
   apenasIdentidade?: boolean;
 }) {
+  /*
+   * O formato do topo é escolha do plano pago. "capa" é o desenho de sempre
+   * (faixa larga e retrato em arco por cima); os outros três tiram a faixa e
+   * põem uma foto só, centralizada, que é a logo e, na falta dela, a capa.
+   */
+  const topo = visualEfetivo(negocio.visual, negocio.plano, negocio.tema).topo;
+  const centrado = topo !== "capa";
+  const fotoCentral = topo === "sem" ? null : (negocio.logo ?? negocio.capa);
   const temLogo = Boolean(negocio.logo);
   const Titulo = nivel === 1 ? "h1" : "h2";
-  const mostrarCapa = !apenasIdentidade;
+  const mostrarCapa = !apenasIdentidade && !centrado;
   const mostrarIdentidade = !apenasCapa;
 
   /*
@@ -72,11 +81,33 @@ export function Capa({
       */}
       {mostrarIdentidade ? (
         <div
-          className={`flex flex-col items-center px-5 pb-3 text-center lg:items-start lg:text-left ${
-            negocio.capa ? "" : "pt-8"
-          }`}
+          className={`flex flex-col items-center px-5 pb-3 text-center ${
+            centrado ? "pt-10" : "lg:items-start lg:text-left"
+          } ${!centrado && !negocio.capa ? "pt-8" : ""}`}
         >
-          {temLogo && negocio.logo ? (
+          {centrado && fotoCentral ? (
+            <div
+              className={`relative w-36 overflow-hidden border-[3px] border-superficie bg-borda ${
+                topo === "centro"
+                  ? "h-36 rounded-full"
+                  : "h-44 rounded-t-[999px] rounded-b-2xl"
+              }`}
+            >
+              <Image
+                src={fotoCentral.url}
+                alt={fotoCentral.alt}
+                width={fotoCentral.largura}
+                height={fotoCentral.altura}
+                priority
+                fetchPriority="high"
+                sizes="144px"
+                style={{ objectPosition: posicaoDoFoco(fotoCentral.foco) }}
+                className="h-full w-full object-cover"
+              />
+            </div>
+          ) : null}
+
+          {!centrado && temLogo && negocio.logo ? (
             /*
               O retrato deixou de ser a bolinha de rede social e virou a peça no
               nicho: um retângulo em pé com o topo em arco, emoldurado pela mesma
@@ -111,7 +142,9 @@ export function Capa({
             é o mesmo detalhe do herói da tela inicial.
           */}
           {legenda ? (
-            <div className="mt-4 flex flex-col items-center gap-2 lg:items-start">
+            <div
+              className={`mt-4 flex flex-col items-center gap-2 ${centrado ? "" : "lg:items-start"}`}
+            >
               <span
                 aria-hidden
                 className="block h-px w-8"

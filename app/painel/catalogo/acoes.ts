@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { guardar } from "../guardar";
 import { doDono } from "@/lib/dados";
 import { lerPreco } from "@/lib/formato";
+import { podeCatalogo } from "@/lib/plano";
 import type { Item, Negocio } from "@/lib/tipos";
 
 /**
@@ -140,6 +141,8 @@ function mostrarPrecos(f: FormData, negocio: Negocio): boolean {
 /** A lista lida, ou o desvio pronto quando o formulário veio com algo torto. */
 async function lista(f: FormData): Promise<{ negocio: Negocio; itens: Item[] }> {
   const negocio = await doDono();
+  // Catálogo é do plano pago: a tela mostra o convite, e o servidor recusa aqui.
+  if (!podeCatalogo(negocio.plano)) redirect(TELA);
   const lido = lerItens(f, negocio.itens);
   if (!lido.ok) redirect(paraRecusa(lido));
   return {
@@ -165,6 +168,8 @@ async function listaSalva(
   f: FormData,
 ): Promise<{ negocio: Negocio; itens: Item[] }> {
   const negocio = await doDono();
+  // Catálogo é do plano pago: a tela mostra o convite, e o servidor recusa aqui.
+  if (!podeCatalogo(negocio.plano)) redirect(TELA);
   return {
     negocio: { ...negocio, mostrarPrecos: mostrarPrecos(f, negocio) },
     itens: negocio.itens,
@@ -339,4 +344,36 @@ export async function removerItem(alvo: number, formData: FormData) {
   redirect(
     `${TELA}?removido=1${linhaAberta(novos, formData).pedaco}${naLinha(Math.max(0, alvo - 1))}`,
   );
+}
+
+/**
+ * O nome da seção na página.
+ *
+ * Morava em Informações do negócio, longe do catálogo que ele descreve, e veio
+ * para a própria tela. A chave dos preços já tinha lugar aqui. Formulário separado do da lista: gravar uma
+ * opção não mexe nos itens, e gravar os itens não mexe nas opções.
+ */
+const TITULOS_VALIDOS = [
+  "Catálogo",
+  "Cardápio",
+  "Serviços",
+  "Produtos",
+  "Aulas e planos",
+  "Atendimentos",
+];
+
+export async function salvarTituloDoCatalogo(formData: FormData) {
+  const negocio = await doDono();
+  if (!podeCatalogo(negocio.plano)) redirect(TELA);
+
+  const titulo = texto(formData, "tituloCatalogo");
+  await guardar(
+    {
+      ...negocio,
+      tituloCatalogo:
+        titulo !== null && TITULOS_VALIDOS.includes(titulo) ? titulo : "Catálogo",
+    },
+    TELA,
+  );
+  redirect(`${TELA}?salvo=1`);
 }
