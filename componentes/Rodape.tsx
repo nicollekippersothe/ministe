@@ -51,6 +51,18 @@ export function Rodape({ negocio }: { negocio: Negocio }) {
         </section>
       ) : null}
 
+      {negocio.plano === "gratuito" ? (
+        <p className="text-xs text-suave">
+          feito com{" "}
+          <a
+            href="/"
+            className="font-medium text-suave underline decoration-borda underline-offset-2 hover:text-texto"
+          >
+            {NOME_PRODUTO}
+          </a>
+        </p>
+      ) : null}
+
       <a
         href={`/denunciar?p=${encodeURIComponent(negocio.slug)}`}
         rel="nofollow"

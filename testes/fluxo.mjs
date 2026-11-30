@@ -565,7 +565,9 @@ passo(
 
 await p.fill("#novo-rotulo", "Ver a agenda completa");
 await p.fill("#novo-url", "helena-vasques.com.br/agenda");
-await p.selectOption("#novo-icone", "site");
+// O ícone é um seletor próprio (lista com o desenho de cada opção), e não um select.
+await p.click("#novo-icone");
+await p.getByRole("option", { name: /Site ou portfólio/ }).click();
 await p.click('button:has-text("Acrescentar à página")');
 await p.waitForURL(/novo=[0-9a-f-]+#link-/);
 passo(
