@@ -49,25 +49,6 @@ const ANUAL = preco(PLANOS.anual.valorCentavos).replace(/,00$/, "");
  * Nenhuma seção tem rótulo acima do título nem número de capítulo, e a única
  * animação de entrada é a do herói. O resto aparece onde está.
  */
-/*
- * A faixa que corre no topo. Dois grupos idênticos lado a lado e um deslocamento
- * de meio trilho: quando o primeiro sai, o segundo ocupa o lugar exato dele, sem
- * emenda. Cada grupo repete as frases até ser mais largo que qualquer tela, e o
- * espaço entre frases é padding do próprio item (e não margem solta), então os
- * dois grupos medem igual e o laço fecha no pixel.
- */
-const FRASES = [
-  "A página do seu negócio",
-  "Serviços com preço, foto e horário num link só",
-  "Publicar é grátis",
-  "Feita para autônomos e negócios",
-];
-const grupo = (oculto: boolean) =>
-  `<ul class="strip__grupo"${oculto ? ' aria-hidden="true"' : ""}>` +
-  Array.from({ length: 3 }, () => FRASES).flat().map((f) => `<li>${f}</li>`).join("") +
-  "</ul>";
-const FAIXA = grupo(false) + grupo(true);
-
 const CORPO = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="porta"><path fill-rule="evenodd" d="M4 21 V11 a8 8 0 0 1 8 -8 v18 z M9.2 11 a1.3 1.3 0 0 1 -2.6 0 a1.3 1.3 0 0 1 2.6 0 z M14.5 3.5 a8 8 0 0 1 5.5 7.5 V21 h-2.8 V11 a5.2 5.2 0 0 0 -2.7 -4.6 z"/></g></defs></svg>
 
 <header class="topbar">
@@ -76,7 +57,6 @@ const CORPO = `<svg width="0" height="0" style="position:absolute" aria-hidden="
     <a class="nav__brand" href="#topo"><svg viewBox="0 0 24 24" fill="currentColor"><use href="#porta"/></svg>Entrais</a>
     <div class="nav__cta"><a class="entrar" href="/entrar">Entrar</a><a class="join" href="/criar">Criar grátis</a></div>
   </div>
-  <div class="strip"><div class="strip__track">${FAIXA}</div></div>
 </header>
 
 <main>
@@ -97,6 +77,7 @@ const CORPO = `<svg width="0" height="0" style="position:absolute" aria-hidden="
     <div class="hero-deck" id="exemplos" aria-label="Exemplos de páginas">
       <div class="deck" data-deck><!-- cartões injetados por JS --></div>
     </div>
+    <p class="deck-nota">Páginas de exemplo que montamos.</p>
   </section>
 
   <!-- ====== OFÍCIOS: a página final de verdade, em exemplos diferentes ====== -->
