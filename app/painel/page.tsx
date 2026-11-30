@@ -11,6 +11,7 @@ import { telefoneVisivel } from "@/lib/formato";
 import { combinacao } from "@/lib/fontes";
 import { acoesDoRodape } from "@/lib/acoes";
 import { DOMINIO_PUBLICO } from "@/lib/marca";
+import { podeCatalogo, podeHorarios } from "@/lib/plano";
 import { contaProvisoria } from "@/lib/supabase/servidor";
 import type { Intervalo, Item, Negocio } from "@/lib/tipos";
 
@@ -319,14 +320,22 @@ export default async function Painel({
         />
         <Linha
           rotulo="Catálogo"
-          valor={resumoItens(negocio.itens)}
-          convite="Acrescentar o primeiro item"
+          valor={podeCatalogo(negocio.plano) ? resumoItens(negocio.itens) : null}
+          convite={
+            podeCatalogo(negocio.plano)
+              ? "Acrescentar o primeiro item"
+              : "Parte do plano Completo"
+          }
           href="/painel/catalogo"
         />
         <Linha
           rotulo="Horários"
-          valor={resumoHorarios(negocio.horarios)}
-          convite="Dizer quando você atende"
+          valor={podeHorarios(negocio.plano) ? resumoHorarios(negocio.horarios) : null}
+          convite={
+            podeHorarios(negocio.plano)
+              ? "Dizer quando você atende"
+              : "Parte do plano Completo"
+          }
           href="/painel/horarios"
         />
         {/* Uma linha só desde que as duas telas viraram uma. O valor junta o

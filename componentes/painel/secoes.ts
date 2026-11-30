@@ -55,8 +55,8 @@ export const SECOES = [
   },
   {
     href: "/painel/aparencia",
-    titulo: "Letras da página",
-    resumo: "Cinco combinações, com o nome do seu negócio em cada uma",
+    titulo: "Aparência",
+    resumo: "Cores, formato do topo, botões e letras",
     Icone: IconeLetras,
   },
 ];

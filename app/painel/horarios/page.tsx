@@ -6,7 +6,9 @@ import { BotaoDeAcao } from "@/componentes/painel/BotaoDeAcao";
 import { BarraSalvar, Botao } from "@/componentes/painel/Campos";
 import { BotaoAcao } from "@/componentes/BarraAcoes";
 import { IconeAbrirLista, IconeAvancar } from "@/componentes/Icones";
+import { RecursoPago } from "@/componentes/painel/RecursoPago";
 import { doDono } from "@/lib/dados";
+import { podeHorarios } from "@/lib/plano";
 import { acoesDoRodape } from "@/lib/acoes";
 import { DIAS_LONGO, porDiaSemana } from "@/lib/horarios";
 import type { Intervalo, Negocio } from "@/lib/tipos";
@@ -386,6 +388,25 @@ export default async function Horarios({
 }) {
   exigirLogin();
   const [negocio, params] = await Promise.all([doDono(), searchParams]);
+
+  if (!podeHorarios(negocio.plano)) {
+    return (
+      <RecursoPago
+        titulo="Horários"
+        chegada="Os dias e horas em que você atende, escritos na página."
+        libera={[
+          "Semana inteira, com até quatro turnos por dia",
+          "Selo de aberto agora ou fechado, que confere a hora de quem visita",
+          "Horário marcado no buscador, para aparecer certo nas pesquisas",
+        ]}
+        guardado={
+          negocio.horarios.length > 0
+            ? "Você tem uma semana de horários guardada."
+            : null
+        }
+      />
+    );
+  }
 
   /*
    * Duas telas, e quem decide é a semana que está guardada.

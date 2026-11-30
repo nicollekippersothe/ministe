@@ -7,6 +7,7 @@ import { ListaSecoes } from "./ListaSecoes";
 import { nomesDosPassos, passosParaOAr } from "./prontidao";
 import { IconeAvancar, IconeSeta } from "@/componentes/Icones";
 import { DOMINIO_PUBLICO } from "@/lib/marca";
+import { podeCatalogo, podeHorarios } from "@/lib/plano";
 import type { Negocio } from "@/lib/tipos";
 
 /**
@@ -187,7 +188,12 @@ export function Navegacao({
     <div className="flex flex-col gap-6">
       <CartaoEstado negocio={negocio} provisoria={provisoria} />
       <nav aria-label="Partes da sua página">
-        <ListaSecoes />
+        <ListaSecoes
+          pagas={[
+            ...(podeCatalogo(negocio.plano) ? [] : ["/painel/catalogo"]),
+            ...(podeHorarios(negocio.plano) ? [] : ["/painel/horarios"]),
+          ]}
+        />
       </nav>
 
       {/* Fora de SECOES de propósito: aquela lista é das partes editáveis da

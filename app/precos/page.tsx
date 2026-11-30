@@ -46,7 +46,7 @@ const CORTESIA = mesesDeCortesia();
 
 export const metadata: Metadata = {
   title: `Preços, ${NOME_PRODUTO}`,
-  description: `Publicar é gratuito. O plano pago custa ${MENSAL} por mês ou ${ANUAL} por ano, com ${DIAS_DE_TESTE} dias de teste no cartão de crédito, e abre a escolha da letra, os números completos e o rodapé só seu.`,
+  description: `Publicar é gratuito. O plano pago custa ${MENSAL} por mês ou ${ANUAL} por ano, com ${DIAS_DE_TESTE} dias de teste no cartão de crédito, e abre catálogo, horários, cores, a escolha da letra, os números completos e o rodapé só seu.`,
   alternates: { canonical: "/precos" },
 };
 
@@ -83,11 +83,12 @@ function noPlano(base: Negocio, plano: Plano): Negocio {
  */
 const NA_PAGINA = [
   { o: "Páginas por conta", gratuito: "1", pago: "5" },
-  { o: "Itens no catálogo", gratuito: "20", pago: "500" },
-  { o: "Fotos por item", gratuito: "3", pago: "10" },
+  { o: "Itens no catálogo", gratuito: "Só no Completo", pago: "500" },
+  { o: "Fotos por item", gratuito: "Só no Completo", pago: "10" },
   { o: "Fotos na galeria", gratuito: "12", pago: "100" },
   { o: "Links", gratuito: "8", pago: "30" },
-  { o: "Intervalos de horário por dia", gratuito: "3", pago: "4" },
+  { o: "Horários da semana", gratuito: "Só no Completo", pago: "Até 4 turnos por dia" },
+  { o: "Cores e formato do topo", gratuito: "Visual do tema", pago: "Todas as cores e 4 formatos" },
   { o: "Letra da página", gratuito: "A padrão", pago: "Cinco combinações" },
   {
     o: `Assinatura do ${NOME_PRODUTO} no rodapé`,
@@ -193,8 +194,8 @@ export default async function Precos() {
             {NOME_DO_PLANO.pago} deixa a página inteira sua.
           </h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-suave">
-            O endereço, a página no ar, o catálogo com preço e o botão de
-            conversa valem nos dois planos. O mesmo negócio, aqui embaixo, do
+            O endereço, a página no ar, a galeria e o botão de conversa valem
+            nos dois planos. O mesmo negócio, aqui embaixo, do
             jeito que ele aparece em cada um.
           </p>
 
@@ -358,8 +359,8 @@ export default async function Precos() {
                 <span className="font-semibold text-texto">
                   {NOME_DO_PLANO.gratuito}:
                 </span>{" "}
-                a página no ar no seu endereço, com catálogo, horário e botão de
-                conversa, e a assinatura do {NOME_PRODUTO} no rodapé. Ela vale
+                a página no ar no seu endereço, com galeria e botão de conversa,
+                e a assinatura do {NOME_PRODUTO} no rodapé. Ela vale
                 pelo tempo que você quiser.
               </p>
               {/* Alvo de 44 pixels: media 24 de altura, e é a chamada da

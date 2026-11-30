@@ -6,6 +6,7 @@ import {
   removerItem,
   salvarItem,
   salvarItens,
+  salvarTituloDoCatalogo,
   subirItem,
 } from "./acoes";
 import { salvarFotoDoItem } from "@/app/painel/acoes";
@@ -14,6 +15,7 @@ import { Aviso, MENSAGENS } from "@/componentes/painel/Aviso";
 import {
   AreaTexto,
   Botao,
+  Escolha,
   Marcar,
   Opcoes,
   Texto,
@@ -23,7 +25,9 @@ import { FocarNoNovo } from "@/componentes/painel/FocarNoNovo";
 import { Cartao } from "@/componentes/painel/Ordem";
 import { PreviaDoItem } from "@/componentes/painel/PreviaDoItem";
 import { FaixaDeRecado } from "@/componentes/painel/Sinais";
+import { RecursoPago } from "@/componentes/painel/RecursoPago";
 import { doDono } from "@/lib/dados";
+import { podeCatalogo } from "@/lib/plano";
 import { preco, precoEditavel } from "@/lib/formato";
 import { configurado } from "@/lib/supabase/config";
 import { PASTA_DO_ITEM } from "@/lib/supabase/imagens";
@@ -32,6 +36,15 @@ import type { Item } from "@/lib/tipos";
 import { exigirLogin } from "@/app/painel/vitrine";
 
 export const dynamic = "force-dynamic";
+
+const TITULOS_CATALOGO = [
+  { valor: "Catálogo", rotulo: "Catálogo" },
+  { valor: "Cardápio", rotulo: "Cardápio" },
+  { valor: "Serviços", rotulo: "Serviços" },
+  { valor: "Produtos", rotulo: "Produtos" },
+  { valor: "Aulas e planos", rotulo: "Aulas e planos" },
+  { valor: "Atendimentos", rotulo: "Atendimentos" },
+];
 
 /**
  * O catálogo do painel.
@@ -284,6 +297,26 @@ export default async function Catalogo({
   exigirLogin();
   const [negocio, params] = await Promise.all([doDono(), searchParams]);
 
+  if (!podeCatalogo(negocio.plano)) {
+    const n = negocio.itens.length;
+    return (
+      <RecursoPago
+        titulo="Catálogo"
+        chegada="A lista do que você vende, com foto, preço e um botão que abre a conversa já falando do item."
+        libera={[
+          "Itens com foto, descrição e preço",
+          "Botão em cada item, com a mensagem pronta no WhatsApp",
+          "Ordem do jeito que você quiser, e itens que ficam guardados fora da página",
+        ]}
+        guardado={
+          n > 0
+            ? `Você tem ${n} ${n === 1 ? "item guardado" : "itens guardados"}.`
+            : null
+        }
+      />
+    );
+  }
+
   const itens = negocio.itens;
   const total = itens.length;
   const naPagina = itens.filter((i) => i.ativo).length;
@@ -395,12 +428,23 @@ export default async function Catalogo({
         altura. O respiro vem de dentro do alvo e a margem negativa devolve o
         alinhamento com o texto de cima, que é a mesma solução do Voltar.
       */}
-      <Link
-        href="/painel/negocio"
-        className="-ml-2 inline-flex min-h-11 items-center px-2 text-sm font-medium text-destaque underline-offset-4 hover:underline"
-      >
-        Mudar o título desta seção
-      </Link>
+      <details className="mt-3 rounded-xl border border-borda bg-superficie px-4 open:pb-4">
+        <summary className="-mx-4 flex min-h-11 cursor-pointer items-center px-4 text-sm font-medium text-destaque">
+          Mudar o título desta seção
+        </summary>
+        <form action={salvarTituloDoCatalogo} className="mt-3 flex flex-col gap-4">
+          <Escolha
+            id="tituloCatalogo"
+            rotulo="Nome dessa seção na página"
+            dica="Escolha o nome que faz sentido para o seu trabalho."
+            valor={negocio.tituloCatalogo}
+            opcoes={TITULOS_CATALOGO}
+          />
+          <div className="lg:max-w-56">
+            <Botao type="submit">Aplicar o título</Botao>
+          </div>
+        </form>
+      </details>
 
       <Aviso
         salvo={feito !== null}

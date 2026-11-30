@@ -6,6 +6,7 @@
  */
 
 import type { ChaveFonte } from "./fontes";
+import type { Visual } from "./visual";
 
 export type Tema = "areia" | "noite" | "menta" | "cosmico" | "minimal";
 
@@ -122,6 +123,11 @@ export type Negocio = {
   fundo: Fundo;
   /** Combinação de fontes da página pública. Ver lib/fontes.ts. */
   fonte: ChaveFonte;
+  /**
+   * Cores, formato do topo e botões. Recurso do plano pago, conferido no
+   * render por `visualEfetivo`. Ausente vale o padrão do tema.
+   */
+  visual?: Visual;
 
   /**
    * O ramo, escolhido no cadastro. Ver lib/categorias.ts.

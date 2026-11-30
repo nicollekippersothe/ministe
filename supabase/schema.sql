@@ -97,6 +97,8 @@ create table public.negocios (
   -- Combinacao de letras. Trocar e recurso do plano pago, conferido no gatilho
   -- protege_cobranca mais abaixo.
   fonte text not null default 'moderno',
+  -- Cores, formato do topo e botoes. Recurso do plano pago (ver protege_cobranca).
+  visual jsonb,
   plano text not null default 'gratuito',
   -- Vencimento do plano pago. Enquanto a cobrança é manual, é este campo que
   -- se preenche na mão depois de receber o Pix.
@@ -153,6 +155,14 @@ create table public.negocios (
   constraint tema_conhecido check (tema in ('areia', 'noite', 'menta')),
   constraint fonte_conhecida check (
     fonte in ('editorial', 'artesanal', 'moderno', 'marcante', 'direto')
+  ),
+  constraint visual_formato check (
+    visual is null or (
+      jsonb_typeof(visual) = 'object'
+      and coalesce(visual ->> 'topo', 'capa') in ('capa', 'centro', 'arco', 'sem')
+      and coalesce(visual ->> 'botoes', 'pilula') in ('pilula', 'suave', 'reto')
+      and length(visual::text) <= 600
+    )
   ),
   constraint titulo_catalogo_tamanho check (
     length(btrim(titulo_catalogo)) between 1 and 30
@@ -522,11 +532,13 @@ begin
     new.plano_expira_em := null;
     new.status := 'ativo';
     new.fonte := 'moderno';
+    new.visual := null;
   else
     -- Escolher a letra e do plano pago. Vale a mesma logica dos campos de
     -- cobranca: o banco devolve o valor de antes, em silencio.
     if public.plano_de(old.id) <> 'pago' then
       new.fonte := old.fonte;
+      new.visual := old.visual;
     end if;
     new.plano := old.plano;
     new.plano_expira_em := old.plano_expira_em;

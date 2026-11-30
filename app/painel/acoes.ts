@@ -23,6 +23,8 @@ import {
 import { contaProvisoria, servidor, usuarioAtual } from "@/lib/supabase/servidor";
 import { combinacao, FONTE_PADRAO, podeEscolherFonte } from "@/lib/fontes";
 import { normalizarWhatsapp } from "@/lib/formato";
+import { podeCatalogo, podeHorarios, podePersonalizar } from "@/lib/plano";
+import { lerVisual, problemasDeCor, VISUAL_PADRAO, CAMPOS_DE_COR } from "@/lib/visual";
 import { conferirFormato, normalizar as normalizarSlug } from "@/lib/slug";
 import { conferirLink, type RecusaLink } from "@/lib/links";
 import type { Acao, Foto, Intervalo, Negocio } from "@/lib/tipos";
@@ -34,10 +36,6 @@ function texto(f: FormData, campo: string): string | null {
   if (typeof v !== "string") return null;
   const limpo = v.trim();
   return limpo === "" ? null : limpo;
-}
-
-function marcado(f: FormData, campo: string): boolean {
-  return f.get(campo) === "on";
 }
 
 export async function salvarBasico(formData: FormData) {
@@ -124,8 +122,10 @@ export async function salvarBasico(formData: FormData) {
        * `negocio` vem de `doDono()` logo acima, ou seja da linha do banco,
        * então o valor atravessa o Salvar intacto.
        */
-      mostrarPrecos: marcado(formData, "mostrarPrecos"),
-      tituloCatalogo: texto(formData, "tituloCatalogo") ?? "Catálogo",
+      /*
+       * Título da seção e preços moram na tela do catálogo, e este formulário
+       * parou de mandar os dois campos. Ficam como estão gravados em `negocio`.
+       */
       endereco: enderecoNaPagina ? texto(formData, "endereco") : null,
       cidade: enderecoNaPagina ? texto(formData, "cidade") : null,
       estado: estado ? estado.toUpperCase() : null,
@@ -161,6 +161,8 @@ function lerHorarios(formData: FormData): Intervalo[] {
 
 export async function salvarHorarios(formData: FormData) {
   const negocio = await doDono();
+  // Horários são do plano pago: a tela mostra o convite, e o servidor recusa aqui.
+  if (!podeHorarios(negocio.plano)) redirect("/painel/horarios");
   await guardar({ ...negocio, horarios: lerHorarios(formData) }, "/painel/horarios");
   redirect("/painel/horarios?salvo=1");
 }
@@ -171,6 +173,7 @@ export async function salvarHorarios(formData: FormData) {
  */
 export async function copiarSegundaParaSemana(formData: FormData) {
   const negocio = await doDono();
+  if (!podeHorarios(negocio.plano)) redirect("/painel/horarios");
   const atuais = lerHorarios(formData);
   const segunda = atuais.filter((h) => h.dia === 1);
 
@@ -203,6 +206,46 @@ export async function salvarAparencia(formData: FormData) {
     "/painel/aparencia",
   );
   redirect("/painel/aparencia?salvo=1");
+}
+
+/**
+ * Grava cores, formato do topo e desenho dos botões.
+ *
+ * Do plano pago, conferido aqui no servidor. Cor que deixaria o texto
+ * ilegível sobre o cartão volta com `?erro=cor_<campo>` e nada é gravado, para
+ * a pessoa corrigir em vez de a página sair com a cor trocada em silêncio.
+ * "Voltar ao padrão do tema" grava o padrão, que o banco guarda como nulo.
+ */
+export async function salvarVisual(formData: FormData) {
+  const negocio = await doDono();
+  const tela = "/painel/aparencia";
+  if (!podePersonalizar(negocio.plano)) redirect(tela);
+
+  if (formData.get("acao") === "padrao") {
+    await guardar({ ...negocio, visual: VISUAL_PADRAO }, tela);
+    redirect(`${tela}?salvo=1`);
+  }
+
+  const cores = Object.fromEntries(
+    CAMPOS_DE_COR.map((c) => [c.chave, texto(formData, `cor-${c.chave}`)]),
+  );
+  const visual = lerVisual({
+    cores,
+    topo: texto(formData, "topo"),
+    botoes: texto(formData, "botoes"),
+  });
+
+  // Cor digitada que não é uma cor vira recusa, e não "padrão" calado.
+  for (const c of CAMPOS_DE_COR) {
+    if (cores[c.chave] && visual.cores[c.chave] === null) {
+      redirect(`${tela}?erro=cor_formato`);
+    }
+  }
+  const ruins = problemasDeCor(visual.cores, negocio.tema);
+  if (ruins.length > 0) redirect(`${tela}?erro=cor_${ruins[0]}`);
+
+  await guardar({ ...negocio, visual }, tela);
+  redirect(`${tela}?salvo=1`);
 }
 
 /**
@@ -538,6 +581,9 @@ export async function salvarFotoDoItem(
   caminho: string | null,
 ): Promise<GravacaoDeImagem> {
   const negocio = await doDono();
+  if (!podeCatalogo(negocio.plano)) {
+    return { ok: false, recusa: "imagem", motivo: "guardar" };
+  }
   const alvo = negocio.itens.find((i) => i.id === itemId);
   if (alvo === undefined) {
     return { ok: false, recusa: "imagem", motivo: "guardar" };

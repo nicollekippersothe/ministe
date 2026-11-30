@@ -1,0 +1,187 @@
+import type { Plano } from "./tipos.ts";
+
+/**
+ * A aparência que a dona escolhe por cima do tema: cinco cores, o formato do
+ * topo e o desenho dos botões. Recurso do plano pago.
+ *
+ * Tudo aqui é função pura, sem I/O, para a página pública, o painel e o teste
+ * usarem a mesma conta. Cor chega como texto digitado, então nada daqui confia
+ * nela: só passa `#rrggbb` (ou `#rgb`, que vira o longo), e cor que deixaria o
+ * texto ilegível é descartada em vez de gravada.
+ */
+
+export type Topo = "capa" | "centro" | "arco" | "sem";
+export type Botoes = "pilula" | "suave" | "reto";
+
+export type CoresVisual = {
+  /** A parede, atrás do cartão. */
+  fundo: string | null;
+  /** O cartão onde a página mora. */
+  cartao: string | null;
+  texto: string | null;
+  /** Selos, foco e o que pede atenção. */
+  destaque: string | null;
+  /** Cor dos links da lista. Vazio segue o destaque. */
+  links: string | null;
+};
+
+export type Visual = {
+  cores: CoresVisual;
+  topo: Topo;
+  botoes: Botoes;
+};
+
+export const TOPOS: { valor: Topo; nome: string; descricao: string }[] = [
+  { valor: "capa", nome: "Capa larga", descricao: "Foto em faixa no alto e o retrato por cima." },
+  { valor: "centro", nome: "Foto redonda ao centro", descricao: "Uma foto redonda, centralizada, com o nome logo abaixo." },
+  { valor: "arco", nome: "Foto em arco ao centro", descricao: "A foto em arco, grande e centralizada." },
+  { valor: "sem", nome: "Só o texto", descricao: "Nome e frase, sem foto no alto." },
+];
+
+export const BOTOES: { valor: Botoes; nome: string }[] = [
+  { valor: "pilula", nome: "Redondo" },
+  { valor: "suave", nome: "Cantos suaves" },
+  { valor: "reto", nome: "Reto" },
+];
+
+export const CAMPOS_DE_COR: { chave: keyof CoresVisual; nome: string; dica: string }[] = [
+  { chave: "fundo", nome: "Fundo da página", dica: "A cor atrás do cartão, vista nas laterais do monitor." },
+  { chave: "cartao", nome: "Fundo do cartão", dica: "A cor onde ficam o nome, os horários e o catálogo." },
+  { chave: "texto", nome: "Cor do texto", dica: "Nome, frase e títulos." },
+  { chave: "destaque", nome: "Cor de destaque", dica: "Selos, foco e detalhes." },
+  { chave: "links", nome: "Cor dos links", dica: "A lista de links. Em branco, segue o destaque." },
+];
+
+export const VISUAL_PADRAO: Visual = {
+  cores: { fundo: null, cartao: null, texto: null, destaque: null, links: null },
+  topo: "capa",
+  botoes: "pilula",
+};
+
+/** Aceita `#rgb` e `#rrggbb`, devolve `#rrggbb` em minúsculas, ou nulo. */
+export function normalizarCor(bruta: unknown): string | null {
+  if (typeof bruta !== "string") return null;
+  const t = bruta.trim().toLowerCase();
+  const curto = /^#([0-9a-f])([0-9a-f])([0-9a-f])$/.exec(t);
+  if (curto) return `#${curto[1]}${curto[1]}${curto[2]}${curto[2]}${curto[3]}${curto[3]}`;
+  return /^#[0-9a-f]{6}$/.test(t) ? t : null;
+}
+
+function canal(c: number): number {
+  const s = c / 255;
+  return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+}
+
+function luminancia(hex: string): number {
+  const n = parseInt(hex.slice(1), 16);
+  return (
+    0.2126 * canal((n >> 16) & 255) +
+    0.7152 * canal((n >> 8) & 255) +
+    0.0722 * canal(n & 255)
+  );
+}
+
+/** Razão de contraste da WCAG, de 1 a 21. */
+export function contraste(a: string, b: string): number {
+  const [x, y] = [luminancia(a), luminancia(b)].sort((p, q) => q - p);
+  return (x + 0.05) / (y + 0.05);
+}
+
+/** Lê o que veio do banco ou do formulário e devolve um Visual válido. */
+export function lerVisual(bruto: unknown): Visual {
+  const o = (bruto && typeof bruto === "object" ? bruto : {}) as Record<string, unknown>;
+  const c = (o.cores && typeof o.cores === "object" ? o.cores : {}) as Record<string, unknown>;
+  const topo = TOPOS.some((t) => t.valor === o.topo) ? (o.topo as Topo) : "capa";
+  const botoes = BOTOES.some((b) => b.valor === o.botoes) ? (o.botoes as Botoes) : "pilula";
+  return {
+    cores: {
+      fundo: normalizarCor(c.fundo),
+      cartao: normalizarCor(c.cartao),
+      texto: normalizarCor(c.texto),
+      destaque: normalizarCor(c.destaque),
+      links: normalizarCor(c.links),
+    },
+    topo,
+    botoes,
+  };
+}
+
+export const MIN_CONTRASTE = 4.5;
+
+/** Cores de fábrica de cada tema, só para conferir contraste de quem escolheu só uma. */
+export const BASE_DO_TEMA: Record<string, { fundo: string; cartao: string; texto: string; destaque: string }> = {
+  areia: { fundo: "#f6f5f3", cartao: "#ffffff", texto: "#1b1b1b", destaque: "#8f4451" },
+  noite: { fundo: "#14120f", cartao: "#1e1b17", texto: "#f5f1e8", destaque: "#e0a878" },
+  menta: { fundo: "#f2f5f2", cartao: "#ffffff", texto: "#16201b", destaque: "#1f6b4f" },
+  cosmico: { fundo: "#0b0b16", cartao: "#14131f", texto: "#efeaf6", destaque: "#a493f2" },
+  minimal: { fundo: "#f5f5f7", cartao: "#ffffff", texto: "#1d1d1f", destaque: "#1d1d1f" },
+};
+
+export type ProblemaDeCor = "texto" | "destaque" | "links";
+
+/**
+ * O que ficaria ilegível com estas cores sobre o cartão do tema.
+ *
+ * Devolve a lista de campos reprovados, vazia quando está tudo certo. Usada na
+ * gravação (recusa e avisa) e no render (descarta só a cor ruim), então uma
+ * cor reprovada nunca chega à tela de quem visita.
+ */
+export function problemasDeCor(cores: CoresVisual, tema: string): ProblemaDeCor[] {
+  const base = BASE_DO_TEMA[tema] ?? BASE_DO_TEMA.areia;
+  const cartao = cores.cartao ?? base.cartao;
+  const ruins: ProblemaDeCor[] = [];
+  if (cores.texto && contraste(cores.texto, cartao) < MIN_CONTRASTE) ruins.push("texto");
+  if (!cores.texto && cores.cartao && contraste(base.texto, cartao) < MIN_CONTRASTE) ruins.push("texto");
+  if (cores.destaque && contraste(cores.destaque, cartao) < MIN_CONTRASTE) ruins.push("destaque");
+  if (!cores.destaque && cores.cartao && contraste(base.destaque, cartao) < MIN_CONTRASTE) ruins.push("destaque");
+  if (cores.links && contraste(cores.links, cartao) < MIN_CONTRASTE) ruins.push("links");
+  return ruins;
+}
+
+/**
+ * O visual que vale agora: o gravado no plano pago, o padrão no gratuito.
+ * Cor reprovada em contraste sai sozinha, o resto da escolha continua.
+ */
+export function visualEfetivo(
+  visual: Visual | null | undefined,
+  plano: Plano | string,
+  tema: string,
+): Visual {
+  if (plano !== "pago" || !visual) return VISUAL_PADRAO;
+  const v = lerVisual(visual);
+  const ruins = new Set(problemasDeCor(v.cores, tema));
+  const cores = { ...v.cores };
+  for (const r of ruins) cores[r] = null;
+  // Cartão sem texto à altura é mais perigoso que texto sem cartão: se o texto
+  // do tema não lê sobre o cartão escolhido, o cartão também sai.
+  if (ruins.size > 0 && !v.cores.texto) cores.cartao = null;
+  return { ...v, cores };
+}
+
+/** As variáveis CSS que a raiz da página veste. Vazio no padrão. */
+export function estiloDoVisual(visual: Visual): Record<string, string> {
+  const { fundo, cartao, texto, destaque, links } = visual.cores;
+  const e: Record<string, string> = {};
+  if (fundo) e["--c-fundo"] = fundo;
+  if (cartao) e["--c-superficie"] = cartao;
+  if (texto) {
+    e["--c-texto"] = texto;
+    e["--c-suave"] = `color-mix(in srgb, ${texto} 68%, ${cartao ?? "var(--c-superficie)"})`;
+    e["--c-borda"] = `color-mix(in srgb, ${texto} 14%, ${cartao ?? "var(--c-superficie)"})`;
+  } else if (cartao) {
+    e["--c-borda"] = `color-mix(in srgb, var(--c-texto) 14%, ${cartao})`;
+  }
+  if (destaque) e["--c-destaque"] = destaque;
+  if (links) e["--c-link"] = links;
+  return e;
+}
+
+/** Se há alguma escolha além do padrão. */
+export function visualTemEscolha(v: Visual | null | undefined): boolean {
+  if (!v) return false;
+  return (
+    v.topo !== VISUAL_PADRAO.topo ||
+    v.botoes !== VISUAL_PADRAO.botoes ||
+    Object.values(v.cores).some((c) => c !== null)
+  );
+}

@@ -14,12 +14,12 @@ export const revalidate = 3600;
  */
 const TITULO_OG = `${NOME_PRODUTO}, a página do seu negócio`;
 const DESCRICAO_OG =
-  "Catálogo com preço, horário, galeria e botão de WhatsApp, num endereço com o seu nome. Grátis para publicar.";
+  "Galeria, botão de WhatsApp e endereço com o seu nome, grátis para publicar. Catálogo, horários e cores no plano completo.";
 
 export const metadata: Metadata = {
   title: `${NOME_PRODUTO} | Página do seu negócio com catálogo e WhatsApp`,
   description:
-    "Crie a página do seu negócio em minutos: catálogo com preço, horário, galeria e botão de WhatsApp. Endereço com o seu nome. Grátis para publicar.",
+    "Crie a página do seu negócio em minutos: galeria, botão de WhatsApp e endereço com o seu nome, grátis para publicar. Catálogo, horários e cores no plano completo.",
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",

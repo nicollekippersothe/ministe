@@ -11,7 +11,7 @@
  *
  * Apaga .dados antes de rodar, porque ele mexe nos dados.
  */
-import { readFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { chromium, devices } from "playwright";
 
 const BASE = process.env.BASE ?? "http://localhost:3000";
@@ -370,6 +370,43 @@ passo(
   "mesmo com tudo isso, ainda são só duas fontes",
   (await fontesBaixadas("/demo")) === 2,
 );
+
+// ---------------------------------------------------------------------------
+// Catálogo e horários são do plano pago
+// ---------------------------------------------------------------------------
+// O dono do arquivo local é o primeiro negócio, e ele está no gratuito: as duas
+// telas abrem o convite em vez do editor, e a página pública some com as duas
+// seções. Depois o teste passa o negócio para o pago, que é o que a cobrança
+// faz no mundo real, e segue editando como sempre editou.
+
+async function definirPlano(plano) {
+  const arquivo = ".dados/negocios.json";
+  const todos = JSON.parse(await readFile(arquivo, "utf8"));
+  todos[0].plano = plano;
+  await writeFile(arquivo, JSON.stringify(todos, null, 2), "utf8");
+  return todos[0].slug;
+}
+
+await definirPlano("gratuito");
+await p.goto(`${BASE}/painel/catalogo`, { waitUntil: "networkidle" });
+passo(
+  "no gratuito, o catálogo abre o convite do plano pago",
+  (await p.locator("text=Parte do plano Completo").count()) > 0 &&
+    (await p.locator("text=Acrescentar item").count()) === 0,
+);
+await p.goto(`${BASE}/painel/horarios`, { waitUntil: "networkidle" });
+passo(
+  "no gratuito, os horários abrem o convite do plano pago",
+  (await p.locator("text=Parte do plano Completo").count()) > 0 &&
+    (await p.locator("#h-1-0-abre").count()) === 0,
+);
+await p.goto(`${BASE}/painel/previa?nua=1`, { waitUntil: "networkidle" });
+passo(
+  "no gratuito, a página pública some com catálogo e horários",
+  (await p.locator("#catalogo").count()) === 0 &&
+    (await p.locator("#selo").count()) === 0,
+);
+await definirPlano("pago");
 
 // ---------------------------------------------------------------------------
 // Horários

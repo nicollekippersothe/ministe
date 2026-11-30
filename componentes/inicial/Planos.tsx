@@ -31,22 +31,25 @@ const DO_GRATIS = [
   <>
     Endereço próprio, <b className="font-semibold text-texto">{DOMINIO_PUBLICO}/seu-nome</b>
   </>,
-  <>
-    Catálogo de até{" "}
-    <b className="font-semibold text-texto">{ITENS_NO_CATALOGO.gratuito} itens</b>, com foto e preço
-  </>,
-  <>Galeria, horários e o botão do WhatsApp</>,
+  <>Galeria de fotos e o botão do WhatsApp com a conversa já escrita</>,
   <>Cinco temas e cinco texturas para escolher</>,
   <>Dois números dos últimos 7 dias: quem abriu e quem chamou</>,
 ];
 
 const DO_COMPLETO = [
   <>
-    <b className="font-semibold text-texto">Letra própria</b>, para a página ter a sua cara
+    <b className="font-semibold text-texto">Catálogo</b> de até {ITENS_NO_CATALOGO.pago} itens, com
+    foto e preço
   </>,
   <>
-    Catálogo de até{" "}
-    <b className="font-semibold text-texto">{ITENS_NO_CATALOGO.pago} itens</b>
+    <b className="font-semibold text-texto">Horários</b> da semana, com o selo de aberto agora
+  </>,
+  <>
+    <b className="font-semibold text-texto">Cores, formato do topo e botões</b>, para a página ter a
+    sua cara
+  </>,
+  <>
+    <b className="font-semibold text-texto">Letra própria</b>, entre cinco combinações
   </>,
   <>
     <b className="font-semibold text-texto">Números completos</b>: de onde vêm as visitas, dia a

@@ -33,7 +33,7 @@ export function BotaoAcao({
    */
   compacto?: boolean;
 }) {
-  const base = `flex w-full items-center justify-center rounded-full font-semibold tracking-[-0.01em] ${
+  const base = `botao-acao flex w-full items-center justify-center rounded-full font-semibold tracking-[-0.01em] ${
     compacto
       ? "h-10 gap-2 px-4 text-[0.85rem]"
       : "h-12 gap-2.5 px-5 text-[1rem]"
