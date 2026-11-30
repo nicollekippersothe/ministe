@@ -1,4 +1,4 @@
-import type { Plano } from "./tipos.ts";
+import type { Plano, Tema } from "./tipos.ts";
 
 /**
  * A aparência que a dona escolhe por cima do tema: cinco cores, o formato do
@@ -131,6 +131,22 @@ export const BASE_DO_TEMA: Record<string, { fundo: string; cartao: string; texto
   cosmico: { fundo: "#0b0b16", cartao: "#14131f", texto: "#efeaf6", destaque: "#a493f2" },
   minimal: { fundo: "#f5f5f7", cartao: "#ffffff", texto: "#1d1d1f", destaque: "#1d1d1f" },
 };
+
+/**
+ * Os temas prontos, todos do plano gratuito. Cada um é um conjunto completo de
+ * cores (fundo, cartão, texto e destaque), definido em app/globals.css.
+ */
+export const TEMAS: { valor: string; nome: string; descricao: string }[] = [
+  { valor: "areia", nome: "Areia", descricao: "Claro e quente, com marsala de destaque. É o tema de partida." },
+  { valor: "minimal", nome: "Minimal", descricao: "Branco e preto, no estilo Apple. Combina com qualquer trabalho." },
+  { valor: "menta", nome: "Menta", descricao: "Claro e fresco, com verde de destaque. Boa para saúde e bem-estar." },
+  { valor: "noite", nome: "Noite", descricao: "Escuro e quente, com dourado de destaque. Boa para fotografia e tatuagem." },
+  { valor: "cosmico", nome: "Cósmico", descricao: "Escuro, com roxo suave. Boa para tecnologia e criação." },
+];
+
+export function temaConhecido(valor: unknown): valor is Tema {
+  return TEMAS.some((t) => t.valor === valor);
+}
 
 export type ProblemaDeCor = "texto" | "destaque" | "links" | "botaoTexto";
 

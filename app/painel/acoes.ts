@@ -25,7 +25,7 @@ import { chaveEfetiva, combinacao } from "@/lib/fontes";
 import { juntarCores } from "./cores";
 import { normalizarWhatsapp } from "@/lib/formato";
 import { podeCatalogo, podeHorarios, podePersonalizar } from "@/lib/plano";
-import { lerVisual, VISUAL_PADRAO } from "@/lib/visual";
+import { lerVisual, temaConhecido, VISUAL_PADRAO } from "@/lib/visual";
 import { conferirFormato, normalizar as normalizarSlug } from "@/lib/slug";
 import { conferirLink, type RecusaLink } from "@/lib/links";
 import type { Acao, Foto, Intervalo, Negocio } from "@/lib/tipos";
@@ -238,12 +238,17 @@ export async function salvarVisual(formData: FormData) {
     topo: texto(formData, "topo"),
     botoes: texto(formData, "botoes"),
   });
-  const junto = juntarCores(negocio, formData, "aparencia");
+  // O tema pronto vale em todos os planos. A escolha entra antes da conferência
+  // das cores, porque o contraste depende das cores de fábrica do tema novo.
+  const temaEscolhido = texto(formData, "tema");
+  const tema = temaConhecido(temaEscolhido) ? temaEscolhido : negocio.tema;
+  const junto = juntarCores({ ...negocio, tema }, formData, "aparencia");
   if ("erro" in junto) redirect(`${tela}?erro=${junto.erro}`);
 
   await guardar(
     {
       ...negocio,
+      tema,
       visual: { ...junto.visual, topo: formato.topo, botoes: formato.botoes },
     },
     tela,

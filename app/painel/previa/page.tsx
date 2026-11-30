@@ -5,7 +5,7 @@ import { doDono } from "@/lib/dados";
 import { combinacao } from "@/lib/fontes";
 import { urlBase } from "@/lib/site";
 import type { Negocio } from "@/lib/tipos";
-import { lerVisual } from "@/lib/visual";
+import { CAMPOS_DE_COR, lerVisual, temaConhecido } from "@/lib/visual";
 
 /**
  * Pré-visualização do dono.
@@ -62,18 +62,11 @@ const SEM_PAINEL_ATRAS = `body *:has([data-previa]) > *:not([data-previa], :has(
 export default async function Previa({
   searchParams,
 }: {
-  searchParams: Promise<{
-    nua?: string;
-    topo?: string;
-    botoes?: string;
-    fonte?: string;
-  }>;
+  searchParams: Promise<Record<string, string | undefined>>;
 }) {
   exigirLogin();
-  const [gravado, { nua, topo, botoes, fonte }] = await Promise.all([
-    doDono(),
-    searchParams,
-  ]);
+  const [gravado, params] = await Promise.all([doDono(), searchParams]);
+  const { nua, topo, botoes, fonte } = params;
 
   /*
    * O rascunho da tela de Aparência: formato do topo, desenho dos botões e
@@ -83,11 +76,23 @@ export default async function Previa({
    * que o plano não libera.
    */
   const visual = lerVisual(gravado.visual);
-  const rascunho = lerVisual({ ...visual, topo: topo ?? visual.topo, botoes: botoes ?? visual.botoes });
+  // Cores do rascunho: `cor-<chave>` presente na URL manda, e vazio quer dizer
+  // "cor do tema". A leitura descarta o que não for cor.
+  const cores: Record<string, string | null> = { ...visual.cores };
+  for (const c of CAMPOS_DE_COR) {
+    const v = params[`cor-${c.chave}`];
+    if (v !== undefined) cores[c.chave] = v === "" ? null : v;
+  }
+  const rascunho = lerVisual({
+    cores,
+    topo: topo ?? visual.topo,
+    botoes: botoes ?? visual.botoes,
+  });
   const negocio: Negocio = {
     ...gravado,
     visual: rascunho,
     fonte: fonte ? combinacao(fonte).chave : gravado.fonte,
+    tema: temaConhecido(params.tema) ? params.tema : gravado.tema,
   };
 
   /*

@@ -28,7 +28,7 @@ import { useEffect, useState } from "react";
  */
 export function PreviaAoVivo({ chave }: { chave: string }) {
   /*
-   * Escolher o formato do topo, o desenho dos botões ou a letra atualiza a
+   * Escolher o formato do topo, o desenho dos botões, a letra ou uma cor atualiza a
    * prévia na hora, antes do Salvar. A tela de Aparência tem esses campos, e
    * o ouvinte reage a eles onde estiverem: os outros painéis não têm nenhum, e
    * para eles nada muda. O valor viaja na URL do iframe, e a página de prévia
@@ -37,7 +37,22 @@ export function PreviaAoVivo({ chave }: { chave: string }) {
   const [rascunho, setRascunho] = useState("");
 
   useEffect(() => {
-    const CAMPOS = ["topo", "botoes", "fonte"];
+    let espera: ReturnType<typeof setTimeout> | undefined;
+    // As cores chegam em rajada enquanto o dedo arrasta no seletor, então a
+    // prévia espera um instante antes de recarregar.
+    function cor(e: Event) {
+      const { name, valor } = (e as CustomEvent<{ name: string; valor: string }>).detail;
+      clearTimeout(espera);
+      espera = setTimeout(() => {
+        setRascunho((antes) => {
+          const p = new URLSearchParams(antes);
+          p.set(name, valor);
+          return p.toString();
+        });
+      }, 350);
+    }
+    window.addEventListener("cor-escolhida", cor);
+    const CAMPOS = ["topo", "botoes", "fonte", "tema"];
     function mudou(e: Event) {
       const alvo = e.target;
       if (!(alvo instanceof HTMLInputElement) || alvo.type !== "radio") return;
@@ -49,7 +64,11 @@ export function PreviaAoVivo({ chave }: { chave: string }) {
       });
     }
     document.addEventListener("change", mudou);
-    return () => document.removeEventListener("change", mudou);
+    return () => {
+      document.removeEventListener("change", mudou);
+      window.removeEventListener("cor-escolhida", cor);
+      clearTimeout(espera);
+    };
   }, []);
 
   return (

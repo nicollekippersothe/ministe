@@ -2,7 +2,7 @@ import { TelaComPrevia } from "@/componentes/painel/TelaComPrevia";
 import Link from "next/link";
 import { salvarAparencia, salvarVisual } from "../acoes";
 import { EditorDeCores } from "@/componentes/painel/EditorDeCores";
-import { BASE_DO_TEMA, BOTOES, lerVisual, TOPOS, VISUAL_PADRAO } from "@/lib/visual";
+import { BASE_DO_TEMA, BOTOES, lerVisual, TEMAS, TOPOS, VISUAL_PADRAO } from "@/lib/visual";
 import { podePersonalizar } from "@/lib/plano";
 import { Aviso } from "@/componentes/painel/Aviso";
 import { BarraSalvar, Botao } from "@/componentes/painel/Campos";
@@ -55,9 +55,9 @@ export default async function Aparencia({
         Aparência da página
       </h1>
       <p className="mt-2 max-w-prose text-sm leading-relaxed text-suave">
-        Formato do topo, botões e letras valem para todo mundo. As cores da
-        página são do plano pago. A prévia ao lado mostra a sua página depois de
-        cada Salvar.
+        Tema pronto, formato do topo, botões e letras valem para todo mundo. As
+        cores escolhidas uma a uma são do plano pago. A prévia ao lado mostra a
+        sua página enquanto você escolhe.
       </p>
 
       {!podeVisual ? (
@@ -81,6 +81,54 @@ export default async function Aparencia({
       <Aviso salvo={params.salvo === "1"} erro={params.erro} />
 
       <form action={salvarVisual} className="mt-6 flex flex-col gap-8">
+        <fieldset className="flex flex-col gap-3">
+          <legend className="text-lg font-semibold tracking-tight text-texto">
+            Tema pronto
+          </legend>
+          <p className="text-sm text-suave">
+            Um conjunto de cores já combinadas, para a página ficar bonita em um
+            toque. Vale para todo mundo.
+          </p>
+          <div className="mt-1 grid gap-2 sm:grid-cols-2">
+            {TEMAS.map((t) => {
+              const cores = BASE_DO_TEMA[t.valor];
+              return (
+                <label
+                  key={t.valor}
+                  className={`flex cursor-pointer gap-3 rounded-2xl border bg-superficie p-4 ${
+                    negocio.tema === t.valor ? "border-destaque" : "border-borda"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="tema"
+                    value={t.valor}
+                    defaultChecked={negocio.tema === t.valor}
+                    className="mt-1 h-5 w-5 shrink-0 accent-[var(--c-destaque)]"
+                  />
+                  <span className="min-w-0">
+                    <span className="flex items-center gap-2">
+                      <span className="font-medium text-texto">{t.nome}</span>
+                      <span aria-hidden className="flex">
+                        {[cores.fundo, cores.cartao, cores.texto, cores.destaque].map((c, i) => (
+                          <span
+                            key={i}
+                            className="-ml-1 h-4 w-4 rounded-full border border-borda first:ml-0"
+                            style={{ background: c }}
+                          />
+                        ))}
+                      </span>
+                    </span>
+                    <span className="mt-0.5 block text-sm leading-snug text-suave">
+                      {t.descricao}
+                    </span>
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
+
         <fieldset className="flex flex-col gap-3">
           <legend className="text-lg font-semibold tracking-tight text-texto">
             Formato do topo
