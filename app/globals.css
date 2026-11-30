@@ -12,6 +12,7 @@
   --color-texto: var(--c-texto);
   --color-suave: var(--c-suave);
   --color-borda: var(--c-borda);
+  --color-contorno: var(--c-contorno);
   --color-destaque: var(--c-destaque);
   --color-zap: var(--c-zap);
   --color-zap-forte: var(--c-zap-forte);
@@ -57,6 +58,7 @@
   --c-texto: #1b1b1b; /* Tinta neutra */
   --c-suave: #68686d; /* cinza de apoio neutro: 4,9 sobre o fundo */
   --c-borda: #e6e6e4; /* fio neutro */
+  --c-contorno: #85857f; /* contorno de campo: 3:1 contra fundo e superfície (WCAG 1.4.11) */
   --c-destaque: #8f4451; /* Marsala, a cor auxiliar: 6,6 sobre o branco */
   /* Cor semântica de erro, própria e separada da marca: a marsala não é o erro. */
   --c-erro: #b42318;
@@ -88,6 +90,7 @@
   --c-texto: #f5f1e8;
   --c-suave: #a89f92;
   --c-borda: #322c25;
+  --c-contorno: #797062; /* contorno de campo: 3:1 contra fundo e superfície (WCAG 1.4.11) */
   --c-destaque: #e0a878;
   --c-zap: #34b37e;
   --c-zap-forte: #2a9468;
@@ -115,6 +118,7 @@
   --c-texto: #16201b;
   --c-suave: #5d6b63;
   --c-borda: #dce5de;
+  --c-contorno: #78847c; /* contorno de campo: 3:1 contra fundo e superfície (WCAG 1.4.11) */
   --c-destaque: #1f6b4f;
   --c-zap: #0e7a55;
   --c-zap-forte: #0b6647;
@@ -139,6 +143,7 @@
   --c-texto: #efeaf6;
   --c-suave: #a59fbb;
   --c-borda: #292740;
+  --c-contorno: #76749c; /* contorno de campo: 3:1 contra fundo e superfície (WCAG 1.4.11) */
   --c-destaque: #a493f2;
   --c-erro: #ff7a7a;
   --c-ouro: #d7b46a;
@@ -165,6 +170,7 @@
   --c-texto: #1d1d1f;
   --c-suave: #66666b;
   --c-borda: #e4e4e7;
+  --c-contorno: #80808a; /* contorno de campo: 3:1 contra fundo e superfície (WCAG 1.4.11) */
   --c-destaque: #1d1d1f;
   --c-erro: #c8321f;
   --c-ouro: #9c8a5e;

@@ -10,7 +10,7 @@ import { useEffect, useState } from "react";
  * saiu para ver o "Entrar" ou voltou à tela inicial perdia o fio: o único
  * caminho de volta era um "Criar agora" miúdo, escrito como se a pessoa nunca
  * tivesse começado. Com rascunho guardado e dentro da validade, o rótulo vira
- * "Continuar meu cadastro"; sem ele, segue "Criar minha página".
+ * "Continuar meu cadastro"; sem ele, é "Criar grátis", o mesmo da tela inicial.
  *
  * Começa com o rótulo neutro e troca depois de montar, porque o servidor não vê
  * o armazenamento do aparelho. O link leva a `/criar` nos dois casos, e é lá
@@ -39,7 +39,7 @@ export function LinkDoCadastro({ className }: { className?: string }) {
 
   return (
     <Link href="/criar" className={className}>
-      {continuar ? "Continuar meu cadastro" : "Criar minha página"}
+      {continuar ? "Continuar meu cadastro" : "Criar grátis"}
     </Link>
   );
 }

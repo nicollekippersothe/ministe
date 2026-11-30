@@ -398,7 +398,7 @@ export function CamposCartao({
             name="titular"
             required
             autoComplete="cc-name"
-            className="w-full rounded-xl border border-borda bg-superficie px-3.5 py-3 text-[1rem] text-texto placeholder:text-suave/60"
+            className="w-full rounded-xl border border-contorno bg-superficie px-3.5 py-3 text-[1rem] text-texto placeholder:text-suave/60"
           />
         </div>
 
@@ -428,7 +428,7 @@ export function CamposCartao({
             required
             inputMode="numeric"
             aria-describedby="documento-dica"
-            className="w-full rounded-xl border border-borda bg-superficie px-3.5 py-3 text-[1rem] text-texto placeholder:text-suave/60"
+            className="w-full rounded-xl border border-contorno bg-superficie px-3.5 py-3 text-[1rem] text-texto placeholder:text-suave/60"
           />
         </div>
 

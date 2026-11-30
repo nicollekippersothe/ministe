@@ -33,7 +33,7 @@ import { FaixaDeRecado } from "./Sinais";
  * degrau seguinte, com respiro sem virar caixa grande.
  */
 export const CLASSE_CAMPO =
-  "w-full rounded-xl border bg-superficie px-4 py-3.5 text-[1.05rem] text-texto transition-colors duration-150 placeholder:text-suave/60";
+  "w-full rounded-xl border bg-superficie px-4 py-3.5 text-[1.05rem] text-texto transition-colors duration-150 placeholder:text-suave";
 
 /*
  * `scroll-mt-32` mora no campo, e nunca no invólucro, e a diferença é a
@@ -49,7 +49,7 @@ export const CLASSE_CAMPO =
  * vendo o nome do campo junto com o campo, que é o que faz ela reconhecer onde
  * a tela parou.
  */
-const BASE = `${CLASSE_CAMPO} scroll-mt-32 border-borda`;
+const BASE = `${CLASSE_CAMPO} scroll-mt-32 border-contorno`;
 
 function Rotulo({
   htmlFor,

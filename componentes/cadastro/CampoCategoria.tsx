@@ -243,7 +243,7 @@ export function CampoCategoria({
           spellCheck={false}
           placeholder="tatuagem, unha, inglês, bolo"
           aria-describedby={`${id}-quantos`}
-          className="w-full rounded-2xl border border-borda bg-superficie py-3 pr-4 pl-11 text-[1rem] text-texto placeholder:text-suave/70"
+          className="w-full rounded-2xl border border-contorno bg-superficie py-3 pr-4 pl-11 text-[1rem] text-texto placeholder:text-suave"
         />
       </div>
 
@@ -253,7 +253,7 @@ export function CampoCategoria({
           : ""}
       </p>
 
-      <div className="mt-2 rounded-2xl border border-borda bg-superficie">
+      <div className="mt-2 rounded-2xl border border-contorno bg-superficie">
         <div className="relative">
           <div
             ref={rolador}
@@ -356,7 +356,7 @@ export function CampoCategoria({
             minLength={2}
             maxLength={40}
             placeholder="apicultura"
-            className="mt-2 w-full rounded-2xl border border-borda bg-superficie px-4 py-3 text-[1rem] text-texto placeholder:text-suave/70"
+            className="mt-2 w-full rounded-2xl border border-contorno bg-superficie px-4 py-3 text-[1rem] text-texto placeholder:text-suave"
           />
         </div>
       ) : null}

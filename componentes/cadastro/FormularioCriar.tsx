@@ -403,7 +403,7 @@ export function FormularioCriar({
             className={`${CLASSE_CAMPO} mt-4 scroll-mb-40 focus:outline-none ${
               erroNome
                 ? "border-destaque"
-                : "border-borda focus:border-destaque"
+                : "border-contorno focus:border-destaque"
             }`}
           />
           {erroNome ? (
@@ -477,7 +477,7 @@ export function FormularioCriar({
                 Já tem uma página?{" "}
                 <Link
                   href="/entrar"
-                  className="inline-flex min-h-11 items-center px-1 font-medium text-destaque underline-offset-4 hover:underline"
+                  className="inline-flex min-h-11 items-center px-1 font-medium text-destaque underline underline-offset-4"
                 >
                   Entrar
                 </Link>
