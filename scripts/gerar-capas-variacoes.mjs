@@ -94,14 +94,13 @@ const VAO_R = X_MAR + 13.2 * S_LUZ;
 const marsala = `<style>${css("#6f2f3b", "#1b1b1b", "#ffffff")}</style>
 <svg viewBox="0 0 2400 1350">
   <defs>
-    <linearGradient id="chao" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d9a0" stop-opacity=".8"/><stop offset="1" stop-color="#f3d9a0" stop-opacity="0"/></linearGradient>
-    <linearGradient id="sombra" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8f4451" stop-opacity=".7"/><stop offset=".4" stop-color="#8f4451" stop-opacity="0"/></linearGradient>
+    <linearGradient id="chao" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3dba6" stop-opacity=".8"/><stop offset="1" stop-color="#f3dba6" stop-opacity="0"/></linearGradient>
+    <linearGradient id="luz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a4a58"/><stop offset=".55" stop-color="#d9a36a"/><stop offset="1" stop-color="#f3dba6"/></linearGradient>
     <clipPath id="abaixo"><rect x="0" y="${CHAO}" width="2400" height="450"/></clipPath>
   </defs>
   <polygon clip-path="url(#abaixo)" points="${VAO_L},${CHAO} ${VAO_R},${CHAO} ${VAO_R + 380},1350 ${VAO_L - 260},1350" fill="url(#chao)"/>
   <g transform="translate(${X_MAR - 4 * S_LUZ} ${CHAO - 21 * S_LUZ}) scale(${S_LUZ})">
-    <path d="M12 21 V3.1 a7.9 7.9 0 0 1 7.9 7.9 V21 z" fill="#f3d9a0"/>
-    <path d="M12 21 V3.1 a7.9 7.9 0 0 1 7.9 7.9 V21 z" fill="url(#sombra)"/>
+    <path d="M12 21 V3.1 a7.9 7.9 0 0 1 7.9 7.9 V21 z" fill="url(#luz)"/>
     <path d="${caminho}" fill="#1b1b1b" fill-rule="evenodd"/>
   </g>
 </svg>${nome("left:200px;top:965px")}`;
