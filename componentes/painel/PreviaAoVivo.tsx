@@ -51,7 +51,7 @@ export function PreviaAoVivo({ chave }: { chave: string }) {
         });
       }, 350);
     }
-    window.addEventListener("cor-escolhida", cor);
+    window.addEventListener("escolha-do-painel", cor);
     const CAMPOS = ["topo", "botoes", "fonte", "tema"];
     function mudou(e: Event) {
       const alvo = e.target;
@@ -66,7 +66,7 @@ export function PreviaAoVivo({ chave }: { chave: string }) {
     document.addEventListener("change", mudou);
     return () => {
       document.removeEventListener("change", mudou);
-      window.removeEventListener("cor-escolhida", cor);
+      window.removeEventListener("escolha-do-painel", cor);
       clearTimeout(espera);
     };
   }, []);

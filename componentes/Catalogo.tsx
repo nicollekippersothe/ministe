@@ -44,8 +44,10 @@ const LIMITE_DEITADO = 2;
  *
  * O quadro era sempre 4 por 3 com `object-cover`, e uma captura de tela larga
  * (um produto digital, uma página, um print) saía com as pontas cortadas e o
- * texto pela metade. Agora o quadro acompanha a imagem, e só as extremas (mais largas que 3 por 1 ou mais altas que 4 por 5) ganham
- * uma faixa neutra (`object-contain`) em vez de corte.
+ * texto pela metade. Agora o quadro acompanha a imagem (de 4 por 5 até 3 por 1)
+ * e a imagem preenche o quadro (`object-cover`): com a medida real isso mostra
+ * a imagem inteira, e a foto antiga, gravada como 1200 por 900 de mentira,
+ * continua preenchendo sem faixa cinza.
  */
 function proporcaoDoQuadro(largura: number | null, altura: number | null): number {
   if (!largura || !altura) return 4 / 3;
@@ -60,7 +62,16 @@ export function fotoCabeDeLado(item: Item): boolean {
 }
 
 /** A foto sozinha, ou a faixa que corre de lado quando ha mais de uma. */
-function Fotos({ item, deitado }: { item: Item; deitado: boolean }) {
+function Fotos({
+  item,
+  deitado,
+  larga = false,
+}: {
+  item: Item;
+  deitado: boolean;
+  /** No monitor, imagem larga ocupa só a metade do cartão, com o texto ao lado. */
+  larga?: boolean;
+}) {
   if (item.fotos.length === 0) return null;
   const proporcao = proporcaoDoQuadro(item.fotos[0].largura, item.fotos[0].altura);
 
@@ -71,7 +82,9 @@ function Fotos({ item, deitado }: { item: Item; deitado: boolean }) {
    */
   const moldura = deitado
     ? "sm:absolute sm:inset-y-0 sm:left-0 sm:aspect-auto sm:w-[38%]"
-    : "";
+    : larga
+      ? "lg:w-[55%] lg:self-start"
+      : "";
 
   /*
    * A moldura fica escrita uma vez, e o que muda por dentro e so o miolo: uma
@@ -90,8 +103,8 @@ function Fotos({ item, deitado }: { item: Item; deitado: boolean }) {
           alt={item.fotos[0].alt}
           width={item.fotos[0].largura}
           height={item.fotos[0].altura}
-          sizes="(max-width: 640px) 92vw, (max-width: 1024px) 240px, 340px"
-          className={`absolute inset-0 h-full w-full ${deitado ? "object-contain sm:object-cover" : "object-contain"}`}
+          sizes="(max-width: 640px) 92vw, (max-width: 1024px) 240px, (max-width: 1280px) 340px, 560px"
+          className={`absolute inset-0 h-full w-full object-cover`}
         />
       ) : (
         <>
@@ -112,7 +125,7 @@ function Fotos({ item, deitado }: { item: Item; deitado: boolean }) {
                   width={foto.largura}
                   height={foto.altura}
                   sizes="(max-width: 640px) 80vw, (max-width: 1024px) 210px, 300px"
-                  className={`absolute inset-0 h-full w-full ${deitado ? "object-contain sm:object-cover" : "object-contain"}`}
+                  className={`absolute inset-0 h-full w-full object-cover`}
                 />
               </div>
             ))}
@@ -142,6 +155,13 @@ function Cartao({
   const temFoto = item.fotos.length > 0;
   // O cartão só deita a foto ao lado quando ela cabe de lado sem cortar.
   const lado = deitado && fotoCabeDeLado(item);
+  /*
+   * Imagem larga (captura de tela, banner de produto) num cartão sozinho no
+   * monitor ocupava a coluna inteira e mandava no cartão: o olho ia para a
+   * imagem e o botão ficava longe do que ele fecha. No monitor ela passa a
+   * ocupar a metade, com título, preço e botão ao lado, juntos (proximidade).
+   */
+  const larga = deitado && temFoto && !lado;
 
   const etiqueta =
     negocio.mostrarPrecos && item.precoCentavos !== null
@@ -176,12 +196,13 @@ function Cartao({
         linhaInteira ? "sm:col-span-2" : ""
       } ${
         deitado
-          ? `sm:min-h-[9rem] ${temFoto && lado ? "sm:pl-[38%]" : ""}`
+          ? `sm:min-h-[9rem] ${temFoto && lado ? "sm:pl-[38%]" : ""} ${larga ? "lg:flex-row" : ""}`
           : "h-full"
       }`}
     >
-      <Fotos item={item} deitado={lado} />
+      <Fotos item={item} deitado={lado} larga={larga} />
 
+      <div className="flex min-w-0 flex-1 flex-col">
       <div
         className={`flex flex-1 flex-col gap-1.5 ${deitado ? "p-5" : "p-4"}`}
       >
@@ -261,6 +282,7 @@ function Cartao({
           ) : null}
         </div>
       ) : null}
+      </div>
     </li>
   );
 }

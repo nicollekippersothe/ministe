@@ -82,7 +82,7 @@ export function Capa({
       {mostrarIdentidade ? (
         <div
           className={`flex flex-col items-center px-5 pb-3 text-center ${
-            centrado ? "pt-10" : "lg:items-start lg:text-left"
+            centrado ? "pt-10" : ""
           } ${!centrado && !negocio.capa ? "pt-8" : ""}`}
         >
           {centrado && fotoCentral ? (
@@ -143,7 +143,7 @@ export function Capa({
           */}
           {legenda ? (
             <div
-              className={`mt-4 flex flex-col items-center gap-2 ${centrado ? "" : "lg:items-start"}`}
+              className="mt-4 flex flex-col items-center gap-2"
             >
               <span
                 aria-hidden

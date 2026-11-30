@@ -44,7 +44,7 @@ export function SeletorDeCor({
     aoMudar?.(nova);
     // Avisa a prévia do celular, que mostra a cor na página de verdade.
     window.dispatchEvent(
-      new CustomEvent("cor-escolhida", { detail: { name, valor: nova ?? "" } }),
+      new CustomEvent("escolha-do-painel", { detail: { name, valor: nova ?? "" } }),
     );
   }
 

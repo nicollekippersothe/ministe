@@ -5,11 +5,11 @@ import { EditorDeCores } from "@/componentes/painel/EditorDeCores";
 import { BASE_DO_TEMA, BOTOES, lerVisual, TEMAS, TOPOS, VISUAL_PADRAO } from "@/lib/visual";
 import { podePersonalizar } from "@/lib/plano";
 import { Aviso } from "@/componentes/painel/Aviso";
+import { SeletorDeFonte } from "@/componentes/painel/SeletorDeFonte";
 import { BarraSalvar, Botao } from "@/componentes/painel/Campos";
 import { doDono } from "@/lib/dados";
 import {
   chaveEfetiva,
-  type Combinacao,
   LISTA_GRATIS,
   LISTA_PAGAS,
   podeEscolherFonte,
@@ -224,8 +224,8 @@ export default async function Aparencia({
         Letras da sua página
       </h2>
       <p className="mt-2 max-w-prose text-sm leading-relaxed text-suave">
-        Cada opção aparece escrita com a própria letra e com o nome do seu
-        negócio. Quem visita a página carrega só a letra escolhida.
+        Abra a lista para ver cada letra escrita com o nome do seu negócio. Quem
+        visita a página carrega só a letra escolhida.
       </p>
       <p className="mt-2 max-w-prose text-sm leading-relaxed text-suave">
         São {LISTA_GRATIS.length} letras para todo mundo e mais{" "}
@@ -246,39 +246,20 @@ export default async function Aparencia({
 
       <form action={salvarAparencia} className="mt-6">
         <fieldset className="flex flex-col gap-3">
-          <legend className="sr-only">Escolha a combinação de letras</legend>
+          <legend className="sr-only">Escolha a letra da página</legend>
 
-          {LISTA_GRATIS.map((c) => (
-            <OpcaoDeLetra
-              key={c.chave}
-              c={c}
-              nome={negocio.nome}
-              atual={atual}
-              liberada
-            />
-          ))}
-
-          <details className="group mt-2 rounded-2xl border border-borda bg-superficie/40 px-4 open:pb-4">
-            <summary className="-mx-4 flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
-              <span className="text-[0.95rem] font-semibold text-texto">
-                Mais {LISTA_PAGAS.length} letras do plano pago
-              </span>
-              <span className="rounded-full bg-fechado-fundo px-2 py-0.5 text-xs font-semibold text-fechado-texto">
-                {pode ? "liberadas" : "plano pago"}
-              </span>
-            </summary>
-            <div className="mt-2 flex flex-col gap-3">
-              {LISTA_PAGAS.map((c) => (
-                <OpcaoDeLetra
-                  key={c.chave}
-                  c={c}
-                  nome={negocio.nome}
-                  atual={atual}
-                  liberada={pode}
-                />
-              ))}
-            </div>
-          </details>
+          <SeletorDeFonte
+            opcoes={[...LISTA_GRATIS, ...LISTA_PAGAS].map((c) => ({
+              chave: c.chave,
+              nome: c.nome,
+              descricao: c.descricao,
+              gratis: c.gratis,
+              classe: c.classe,
+            }))}
+            atual={atual}
+            nomeDoNegocio={negocio.nome}
+            podePagas={pode}
+          />
         </fieldset>
 
         <BarraSalvar>
@@ -287,62 +268,5 @@ export default async function Aparencia({
       </form>
       </main>
     </TelaComPrevia>
-  );
-}
-
-/**
- * Uma letra da lista, escrita com ela mesma. A lista do plano pago mora numa
- * dobra fechada, e o navegador só busca o arquivo da letra quando ela aparece.
- */
-function OpcaoDeLetra({
-  c,
-  nome,
-  atual,
-  liberada,
-}: {
-  c: Combinacao;
-  nome: string;
-  atual: string;
-  liberada: boolean;
-}) {
-  const id = `fonte-${c.chave}`;
-  return (
-    <div
-      data-fonte={c.chave}
-      className={`rounded-2xl border bg-superficie ${c.classe} ${
-        atual === c.chave ? "border-destaque" : "border-borda"
-      } ${!liberada ? "opacity-70" : ""}`}
-    >
-      <label
-        htmlFor={id}
-        className={`flex gap-3 p-4 ${liberada ? "cursor-pointer" : ""}`}
-      >
-        <input
-          id={id}
-          type="radio"
-          name="fonte"
-          value={c.chave}
-          defaultChecked={atual === c.chave}
-          disabled={!liberada}
-          className="mt-1 h-5 w-5 shrink-0 accent-[var(--c-destaque)]"
-        />
-        <span className="min-w-0 flex-1">
-          <span className="titulo block text-[1.6rem] leading-tight text-texto">
-            {nome}
-          </span>
-          <span className="mt-2 flex items-center gap-2 text-xs font-semibold tracking-[0.1em] text-destaque uppercase">
-            {c.nome}
-            {atual === c.chave ? (
-              <span className="rounded-full bg-aberto-fundo px-2 py-0.5 tracking-normal text-aberto-texto normal-case">
-                sua letra
-              </span>
-            ) : null}
-          </span>
-          <span className="mt-1 block text-sm leading-relaxed text-suave">
-            {c.descricao}
-          </span>
-        </span>
-      </label>
-    </div>
   );
 }
