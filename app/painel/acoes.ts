@@ -587,6 +587,7 @@ export async function salvarImagemDoNegocio(
 export async function salvarFotoDoItem(
   itemId: string,
   caminho: string | null,
+  medida?: { largura: number; altura: number },
 ): Promise<GravacaoDeImagem> {
   const negocio = await doDono();
   if (!podeCatalogo(negocio.plano)) {
@@ -603,8 +604,23 @@ export async function salvarFotoDoItem(
     if (id === null || !caminhoValido(caminho, id, PASTA_DO_ITEM)) {
       return { ok: false, recusa: "imagem", motivo: "guardar" };
     }
+    // A medida chega do navegador, que acabou de reduzir o arquivo. Server
+    // Action é endereço público, então o número é conferido: inteiro e dentro
+    // do que a redução produz. Fora disso vale a medida padrão da pasta.
+    const certa =
+      medida !== undefined &&
+      Number.isInteger(medida.largura) &&
+      Number.isInteger(medida.altura) &&
+      medida.largura >= 1 &&
+      medida.altura >= 1 &&
+      medida.largura <= 4000 &&
+      medida.altura <= 4000;
     fotos = [
-      { url: caminho, alt: legendaDaFoto(alvo.titulo), ...MEDIDAS[PASTA_DO_ITEM] },
+      {
+        url: caminho,
+        alt: legendaDaFoto(alvo.titulo),
+        ...(certa ? medida : MEDIDAS[PASTA_DO_ITEM]),
+      },
     ];
   }
 

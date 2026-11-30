@@ -66,7 +66,8 @@ export function PreviaDoItem({
     const alvo = evento.target;
     if (
       !(alvo instanceof HTMLInputElement) &&
-      !(alvo instanceof HTMLTextAreaElement)
+      !(alvo instanceof HTMLTextAreaElement) &&
+      !(alvo instanceof HTMLSelectElement)
     ) {
       return;
     }
@@ -91,6 +92,14 @@ export function PreviaDoItem({
       if (campo === "ativo" && alvo instanceof HTMLInputElement) {
         return { ...a, ativo: alvo.checked };
       }
+      // O botão do cartão: o tipo, o texto e o endereço, como na página.
+      if (campo === "botao") {
+        const tipo =
+          valor === "link" || valor === "nenhum" ? valor : "whatsapp";
+        return { ...a, botaoTipo: tipo };
+      }
+      if (campo === "botao-rotulo") return { ...a, botaoRotulo: valor || null };
+      if (campo === "botao-url") return { ...a, botaoUrl: valor.trim() || null };
       if (campo === "preco") {
         const lido = lerPreco(valor);
         return lido.ok ? { ...a, precoCentavos: lido.centavos } : a;
