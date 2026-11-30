@@ -44,21 +44,26 @@ const parede = `<style>${css("#f6f5f3", "#1b1b1b", "#8f4451")}</style>
   <circle cx="1390" cy="900" r="16" fill="#8f4451"/>
 </svg>${nome("left:200px;top:640px")}`;
 
-// 3. Fileira: cada negócio tem a sua porta, e uma está aberta.
-const portas = [[250, 200, 330], [520, 260, 440], [840, 300, 520]];
-const fechadas = [[1830, 240, 420], [2100, 200, 330]]
-  .concat(portas)
-  .map(([x, l, a]) => `<path d="M${x} 900 V${900 - a + l / 2} a${l / 2} ${l / 2} 0 0 1 ${l} 0 V900" fill="none" stroke="#1b1b1b" stroke-width="5"/>`)
-  .join("");
+// 3. Fileira: cada negócio tem a sua porta, e uma está acesa. As portas são o
+// próprio símbolo da marca (lib/simbolo.ts), em escalas diferentes.
+const simbolo = readFileSync("lib/simbolo.ts", "utf8");
+const caminho = simbolo.match(/SIMBOLO_CAMINHO =([\s\S]*?);/)[1]
+  .match(/"([^"]*)"/g).map((t) => t.slice(1, -1)).join("");
+const CHAO = 900;
+// posição do pé do símbolo (x 4 a 20, y 21) e escala
+const porta = (x, s, cor, luz) =>
+  `<g transform="translate(${x - 4 * s} ${CHAO - 21 * s}) scale(${s})">` +
+  (luz ? `<path d="M12 21 V3.1 a7.9 7.9 0 0 1 7.9 7.9 V21 z" fill="url(#luz)"/>` : "") +
+  `<path d="${caminho}" fill="${cor}" fill-rule="evenodd"/></g>`;
+const S_LUZ = 33;
+const X_LUZ = 1300;
 const fileira = `<style>${css("#f6f5f3", "#1b1b1b", "#8f4451")}</style>
 <svg viewBox="0 0 2400 1350">${defs("#8f4451", "#d9a36a", "#f3dba6")}
-  <polygon points="1336,900 1684,900 2060,1350 960,1350" fill="url(#chao)"/>
-  ${fechadas}
-  <rect x="0" y="900" width="2400" height="3" fill="#b08d3a"/>
-  <path d="M1300 900 V400 a210 210 0 0 1 420 0 V900 z" fill="#1b1b1b"/>
-  <path d="M1336 900 V400 a174 174 0 0 1 348 0 V900 z" fill="url(#luz)"/>
-  <polygon points="1684,360 1684,900 1550,960 1550,330" fill="#262626"/>
-  <circle cx="1576" cy="660" r="9" fill="#8f4451"/>
+  <polygon points="${X_LUZ},${CHAO} ${X_LUZ + 16 * S_LUZ},${CHAO} ${X_LUZ + 16 * S_LUZ + 380},1350 ${X_LUZ - 380},1350" fill="url(#chao)"/>
+  <rect x="0" y="${CHAO}" width="2400" height="3" fill="#b08d3a"/>
+  ${porta(150, 12, "#1b1b1b")}${porta(400, 17, "#1b1b1b")}${porta(760, 24, "#1b1b1b")}
+  ${porta(X_LUZ, S_LUZ, "#1b1b1b", true)}
+  ${porta(1990, 18, "#1b1b1b")}
 </svg>${nome("left:200px;top:965px")}`;
 
 mkdirSync("public/marca", { recursive: true });
