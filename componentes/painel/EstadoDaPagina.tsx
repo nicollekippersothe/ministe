@@ -48,7 +48,14 @@ export function EstadoDaPagina({
 
   const link = (
     <>
-      {DOMINIO_PUBLICO}/<span className="text-texto">{negocio.slug}</span>
+      {/*
+        O `wbr` dá ao navegador o ponto de quebra certo, logo depois da barra:
+        quando o link não cabe na coluna do monitor, ele desce inteiro para a
+        linha de baixo. Com `break-all` sozinho o navegador cortava onde a
+        linha acabava, e o último "r" de "nickipper" ficava sozinho embaixo.
+      */}
+      {DOMINIO_PUBLICO}/<wbr />
+      <span className="text-texto">{negocio.slug}</span>
     </>
   );
 
@@ -64,13 +71,13 @@ export function EstadoDaPagina({
           /* Nova aba: espiar a página não pode custar a sessão de edição. */
           target="_blank"
           rel="noreferrer"
-          className={`-my-2 inline-flex min-h-11 items-center gap-1.5 font-semibold break-all text-suave underline decoration-borda underline-offset-4 hover:decoration-texto ${tamanho}`}
+          className={`-my-2 inline-flex min-h-11 items-center gap-1.5 font-semibold break-words text-suave underline decoration-borda underline-offset-4 hover:decoration-texto ${tamanho}`}
         >
           <span>{link}</span>
           <IconeSeta className="h-4 w-4 shrink-0 text-suave" />
         </Link>
       ) : (
-        <p className={`font-semibold break-all text-suave ${tamanho}`}>
+        <p className={`font-semibold break-words text-suave ${tamanho}`}>
           {link}
         </p>
       )}
