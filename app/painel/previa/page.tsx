@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PaginaPublica } from "@/componentes/PaginaPublica";
 import { doDono } from "@/lib/dados";
+import { combinacao } from "@/lib/fontes";
 import { urlBase } from "@/lib/site";
+import type { Negocio } from "@/lib/tipos";
+import { lerVisual } from "@/lib/visual";
 
 /**
  * Pré-visualização do dono.
@@ -59,10 +62,33 @@ const SEM_PAINEL_ATRAS = `body *:has([data-previa]) > *:not([data-previa], :has(
 export default async function Previa({
   searchParams,
 }: {
-  searchParams: Promise<{ nua?: string }>;
+  searchParams: Promise<{
+    nua?: string;
+    topo?: string;
+    botoes?: string;
+    fonte?: string;
+  }>;
 }) {
   exigirLogin();
-  const [negocio, { nua }] = await Promise.all([doDono(), searchParams]);
+  const [gravado, { nua, topo, botoes, fonte }] = await Promise.all([
+    doDono(),
+    searchParams,
+  ]);
+
+  /*
+   * O rascunho da tela de Aparência: formato do topo, desenho dos botões e
+   * letra, ainda sem Salvar. Só a prévia enxerga isto, em memória, e cada valor
+   * passa pela mesma leitura da gravação. A página continua conferindo o plano
+   * no render (`visualEfetivo`, `chaveEfetiva`), então a prévia nunca mostra o
+   * que o plano não libera.
+   */
+  const visual = lerVisual(gravado.visual);
+  const rascunho = lerVisual({ ...visual, topo: topo ?? visual.topo, botoes: botoes ?? visual.botoes });
+  const negocio: Negocio = {
+    ...gravado,
+    visual: rascunho,
+    fonte: fonte ? combinacao(fonte).chave : gravado.fonte,
+  };
 
   /*
    * A prévia "nua" existe para caber num iframe dentro do painel de edição.
