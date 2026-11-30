@@ -1,5 +1,5 @@
 /**
- * Cinco variações da capa conceitual: noite, porta em escala de parede, fileira e porta única e escuro.
+ * Seis variações da capa conceitual: noite, porta em escala de parede, fileira e porta única, escuro e marsala.
  *
  *   node scripts/gerar-capas-variacoes.mjs
  *
@@ -84,9 +84,27 @@ const escuro = `<style>${css("#0d0c0b", "#f5f1e8", "#d98a99")}</style>
   ${porta(X_ESC, S_LUZ, "#f5f1e8", true)}
 </svg>${nome("left:1500px;top:850px")}`;
 
+// 6. Marsala: a porta única sobre o fundo da marca, com um sol atrás dela.
+// Sem fio de ouro: o chão se separa do ar por um tom mais fundo, e a luz que
+// sai do vão é o que cai sobre ele.
+const X_MAR = 1200 - 8 * S_LUZ;
+const marsala = `<style>${css("#8f4451", "#f5f1e8", "#f0cf8e")}</style>
+<svg viewBox="0 0 2400 1350">
+  <defs>
+    <linearGradient id="luz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8a867"/><stop offset="1" stop-color="#f7e0a8"/></linearGradient>
+    <radialGradient id="sol"><stop offset="0" stop-color="#f0cf8e" stop-opacity=".95"/><stop offset=".62" stop-color="#e3a56d" stop-opacity=".55"/><stop offset="1" stop-color="#8f4451" stop-opacity="0"/></radialGradient>
+    <linearGradient id="chao" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7e0a8" stop-opacity=".9"/><stop offset="1" stop-color="#f7e0a8" stop-opacity="0"/></linearGradient>
+    <filter id="suave" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="10"/></filter>
+  </defs>
+  <circle cx="1200" cy="640" r="560" fill="url(#sol)"/>
+  <rect x="0" y="${CHAO}" width="2400" height="450" fill="#6f2f3b"/>
+  <polygon filter="url(#suave)" points="${X_MAR + 8 * S_LUZ},${CHAO} ${X_MAR + 13.2 * S_LUZ},${CHAO} ${X_MAR + 13.2 * S_LUZ + 420},1350 ${X_MAR + 8 * S_LUZ - 300},1350" fill="url(#chao)"/>
+  ${porta(X_MAR, S_LUZ, "#1b1b1b", true)}
+</svg>${nome("left:200px;top:965px")}`;
+
 mkdirSync("public/marca", { recursive: true });
 const nav = await chromium.launch();
-for (const [arquivo, html] of [["capa-noite", noite], ["capa-parede", parede], ["capa-fileira", fileira], ["capa-porta", unica], ["capa-escuro", escuro]]) {
+for (const [arquivo, html] of [["capa-noite", noite], ["capa-parede", parede], ["capa-fileira", fileira], ["capa-porta", unica], ["capa-escuro", escuro], ["capa-marsala", marsala]]) {
   const pg = await nav.newPage({ viewport: { width: 2400, height: 1350 } });
   await pg.setContent(`<!doctype html><meta charset="utf-8">${html}`);
   await pg.evaluate(() => document.fonts.ready);
