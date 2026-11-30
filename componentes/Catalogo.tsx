@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { IconeWhatsapp } from "./Icones";
+import { IconeSeta, IconeWhatsapp } from "./Icones";
 import { linkWhatsapp, mensagemDoItem, preco } from "@/lib/formato";
 import type { Item, Negocio } from "@/lib/tipos";
 
@@ -39,9 +39,30 @@ import type { Item, Negocio } from "@/lib/tipos";
  */
 const LIMITE_DEITADO = 2;
 
+/**
+ * A proporção do quadro da foto: a da própria imagem, dentro de um intervalo.
+ *
+ * O quadro era sempre 4 por 3 com `object-cover`, e uma captura de tela larga
+ * (um produto digital, uma página, um print) saía com as pontas cortadas e o
+ * texto pela metade. Agora o quadro acompanha a imagem, e só as muito largas ou
+ * muito altas ganham uma faixa neutra (`object-contain`) em vez de corte.
+ */
+function proporcaoDoQuadro(largura: number | null, altura: number | null): number {
+  if (!largura || !altura) return 4 / 3;
+  return Math.min(1.91, Math.max(0.8, largura / altura));
+}
+
+/** Imagem larga não deita ao lado do texto, porque a lateral cortaria as pontas. */
+export function fotoCabeDeLado(item: Item): boolean {
+  const f = item.fotos[0];
+  if (!f || !f.largura || !f.altura) return true;
+  return f.largura / f.altura < 1.2;
+}
+
 /** A foto sozinha, ou a faixa que corre de lado quando ha mais de uma. */
 function Fotos({ item, deitado }: { item: Item; deitado: boolean }) {
   if (item.fotos.length === 0) return null;
+  const proporcao = proporcaoDoQuadro(item.fotos[0].largura, item.fotos[0].altura);
 
   /*
    * Deitado, a foto sai do fluxo e forra a lateral esquerda do cartao inteiro,
@@ -60,7 +81,8 @@ function Fotos({ item, deitado }: { item: Item; deitado: boolean }) {
    */
   return (
     <div
-      className={`relative aspect-[4/3] w-full shrink-0 overflow-hidden bg-borda ${moldura}`}
+      style={{ "--ar": proporcao } as React.CSSProperties}
+      className={`relative aspect-(--ar) w-full shrink-0 overflow-hidden bg-borda ${moldura}`}
     >
       {item.fotos.length === 1 ? (
         <Image
@@ -69,7 +91,7 @@ function Fotos({ item, deitado }: { item: Item; deitado: boolean }) {
           width={item.fotos[0].largura}
           height={item.fotos[0].altura}
           sizes="(max-width: 640px) 92vw, (max-width: 1024px) 240px, 340px"
-          className="absolute inset-0 h-full w-full object-cover"
+          className={`absolute inset-0 h-full w-full ${deitado ? "object-contain sm:object-cover" : "object-contain"}`}
         />
       ) : (
         <>
@@ -90,7 +112,7 @@ function Fotos({ item, deitado }: { item: Item; deitado: boolean }) {
                   width={foto.largura}
                   height={foto.altura}
                   sizes="(max-width: 640px) 80vw, (max-width: 1024px) 210px, 300px"
-                  className="absolute inset-0 h-full w-full object-cover"
+                  className={`absolute inset-0 h-full w-full ${deitado ? "object-contain sm:object-cover" : "object-contain"}`}
                 />
               </div>
             ))}
@@ -118,23 +140,35 @@ function Cartao({
 }) {
   const mensagem = mensagemDoItem(negocio.mensagemItem, item.titulo);
   const temFoto = item.fotos.length > 0;
+  // O cartão só deita a foto ao lado quando ela cabe de lado sem cortar.
+  const lado = deitado && fotoCabeDeLado(item);
 
   const etiqueta =
     negocio.mostrarPrecos && item.precoCentavos !== null
       ? preco(item.precoCentavos)
       : null;
 
+  /*
+   * O botão do cartão tem três jeitos. O padrão é a conversa no WhatsApp com a
+   * mensagem pronta; quem vende produto, curso ou serviço agendado em outro
+   * lugar aponta para o próprio link, com o texto que quiser; e "nenhum" deixa
+   * o cartão só para leitura.
+   */
+  const tipoDoBotao = item.botaoTipo ?? "whatsapp";
   const conversa =
-    negocio.whatsapp && mensagem
+    tipoDoBotao === "whatsapp" && negocio.whatsapp && mensagem
       ? linkWhatsapp(negocio.whatsapp, mensagem)
       : null;
+  const destino =
+    tipoDoBotao === "link" && item.botaoUrl ? item.botaoUrl : null;
+  const rotuloDoLink = item.botaoRotulo?.trim() || "Saber mais";
 
   /*
    * A barra de baixo so existe quando ha o que colocar nela. Preco escondido
    * pelo dono, item de preco em branco e negocio que atende por outro canal
    * caem todos aqui, e o cartao fecha na descricao, com a mesma moldura.
    */
-  const temBarra = etiqueta !== null || conversa !== null;
+  const temBarra = etiqueta !== null || conversa !== null || destino !== null;
 
   return (
     <li
@@ -142,11 +176,11 @@ function Cartao({
         linhaInteira ? "sm:col-span-2" : ""
       } ${
         deitado
-          ? `sm:min-h-[9rem] ${temFoto ? "sm:pl-[38%]" : ""}`
+          ? `sm:min-h-[9rem] ${temFoto && lado ? "sm:pl-[38%]" : ""}`
           : "h-full"
       }`}
     >
-      <Fotos item={item} deitado={deitado} />
+      <Fotos item={item} deitado={lado} />
 
       <div
         className={`flex flex-1 flex-col gap-1.5 ${deitado ? "p-5" : "p-4"}`}
@@ -208,7 +242,20 @@ function Cartao({
               className="acao-do-item inline-flex min-h-11 items-center gap-2 rounded-full border border-borda bg-superficie px-3.5 text-sm font-medium text-texto"
             >
               <IconeWhatsapp className="h-4 w-4 shrink-0 text-zap" />
-              Pedir pelo WhatsApp
+              {item.botaoRotulo?.trim() || "Pedir pelo WhatsApp"}
+              <span className="sr-only">, {item.titulo}, abre em outra aba</span>
+            </a>
+          ) : null}
+
+          {destino ? (
+            <a
+              href={destino}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="acao-do-item inline-flex min-h-11 items-center gap-2 rounded-full border border-borda bg-superficie px-3.5 text-sm font-medium text-texto"
+            >
+              {rotuloDoLink}
+              <IconeSeta className="h-4 w-4 shrink-0 text-destaque" />
               <span className="sr-only">, {item.titulo}, abre em outra aba</span>
             </a>
           ) : null}

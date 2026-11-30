@@ -73,6 +73,14 @@ export type Item = {
   precoCentavos: number | null;
   fotos: Foto[];
   ativo: boolean;
+  /**
+   * O botão do cartão. Sem escolha, vale a conversa no WhatsApp com a mensagem
+   * pronta. "link" leva para um endereço do próprio item (a loja, a agenda, o
+   * cadastro), com o texto que a pessoa escrever. "nenhum" deixa só a leitura.
+   */
+  botaoTipo?: "whatsapp" | "link" | "nenhum";
+  botaoRotulo?: string | null;
+  botaoUrl?: string | null;
 };
 
 export type IconeLink =

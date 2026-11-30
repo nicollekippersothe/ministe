@@ -11,7 +11,7 @@ import {
 } from "./acoes";
 import { salvarFotoDoItem } from "@/app/painel/acoes";
 import { AtalhoDeAcrescentar, IconeMais } from "@/componentes/painel/Acrescentar";
-import { Aviso, MENSAGENS } from "@/componentes/painel/Aviso";
+import { Aviso, fraseDoErro, MENSAGENS } from "@/componentes/painel/Aviso";
 import {
   AreaTexto,
   Botao,
@@ -37,6 +37,12 @@ import { exigirLogin } from "@/app/painel/vitrine";
 
 export const dynamic = "force-dynamic";
 
+const BOTOES_DO_ITEM = [
+  { valor: "whatsapp", rotulo: "Abrir conversa no WhatsApp" },
+  { valor: "link", rotulo: "Abrir um link" },
+  { valor: "nenhum", rotulo: "Deixar o item só para leitura" },
+];
+
 const TITULOS_CATALOGO = [
   { valor: "Catálogo", rotulo: "Catálogo" },
   { valor: "Cardápio", rotulo: "Cardápio" },
@@ -44,6 +50,9 @@ const TITULOS_CATALOGO = [
   { valor: "Produtos", rotulo: "Produtos" },
   { valor: "Aulas e planos", rotulo: "Aulas e planos" },
   { valor: "Atendimentos", rotulo: "Atendimentos" },
+  { valor: "Serviços e produtos", rotulo: "Serviços e produtos" },
+  { valor: "O que eu faço", rotulo: "O que eu faço" },
+  { valor: "Meus trabalhos", rotulo: "Meus trabalhos" },
 ];
 
 /**
@@ -347,11 +356,12 @@ export default async function Catalogo({
     params.erro !== undefined &&
     params.emItem !== undefined &&
     linhaExiste &&
-    params.erro !== undefined && RECUSA_NO_ITEM.includes(params.erro)
+    params.erro !== undefined &&
+    (RECUSA_NO_ITEM.includes(params.erro) || params.erro.startsWith("link_"))
       ? {
           onde: params.emItem,
-          frase: MENSAGENS[params.erro],
-          campo: params.erro,
+          frase: MENSAGENS[params.erro] ?? fraseDoErro(params.erro),
+          campo: params.erro.startsWith("link_") ? "botao-url" : params.erro,
         }
       : null;
 
@@ -433,13 +443,20 @@ export default async function Catalogo({
           Mudar o título desta seção
         </summary>
         <form action={salvarTituloDoCatalogo} className="mt-3 flex flex-col gap-4">
-          <Escolha
+          <Texto
             id="tituloCatalogo"
             rotulo="Nome dessa seção na página"
-            dica="Escolha o nome que faz sentido para o seu trabalho."
+            dica="Escreva o nome que faz sentido para o seu trabalho, ou toque numa sugestão da lista."
             valor={negocio.tituloCatalogo}
-            opcoes={TITULOS_CATALOGO}
+            maxLength={30}
+            list="titulos-do-catalogo"
+            autoComplete="off"
           />
+          <datalist id="titulos-do-catalogo">
+            {TITULOS_CATALOGO.map((t) => (
+              <option key={t.valor} value={t.valor} />
+            ))}
+          </datalist>
           <div className="lg:max-w-56">
             <Botao type="submit">Aplicar o título</Botao>
           </div>
@@ -573,6 +590,28 @@ export default async function Catalogo({
                   prefixo={`item-${i}`}
                   centavos={item.precoCentavos}
                   sobConsulta={item.precoCentavos === null}
+                />
+                <Escolha
+                  id={`item-${i}-botao`}
+                  rotulo="O botão deste item"
+                  dica="O que acontece quando a pessoa toca no botão do cartão."
+                  valor={item.botaoTipo ?? "whatsapp"}
+                  opcoes={BOTOES_DO_ITEM}
+                />
+                <Texto
+                  id={`item-${i}-botao-rotulo`}
+                  rotulo="Texto do botão"
+                  dica="Por exemplo: Saber mais, Reservar, Comprar. Deixe o campo livre para a página usar o texto padrão."
+                  valor={item.botaoRotulo ?? null}
+                  maxLength={30}
+                />
+                <Texto
+                  id={`item-${i}-botao-url`}
+                  rotulo="Endereço do botão"
+                  dica="Preencha quando o botão abre um link: a loja, a agenda, o site do produto."
+                  valor={item.botaoUrl ?? null}
+                  inputMode="url"
+                  autoComplete="off"
                 />
                 <Marcar
                   id={`item-${i}-ativo`}

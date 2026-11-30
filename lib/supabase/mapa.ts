@@ -117,6 +117,12 @@ export function paraNegocio(linha: Linha): Negocio {
         : Number(i.preco_centavos),
     fotos: fotosDe((i.itens_fotos as Linha[]) ?? []),
     ativo: i.ativo !== false,
+    botaoTipo:
+      i.botao_tipo === "link" || i.botao_tipo === "nenhum"
+        ? i.botao_tipo
+        : "whatsapp",
+    botaoRotulo: texto(i.botao_rotulo),
+    botaoUrl: texto(i.botao_url),
   }));
 
   const horarios: Intervalo[] = ((linha.horarios as Linha[]) ?? [])

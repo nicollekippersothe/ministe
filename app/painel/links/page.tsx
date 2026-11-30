@@ -17,10 +17,37 @@ import { LinksEBotoes } from "@/componentes/painel/LinksEBotoes";
 import { Cartao } from "@/componentes/painel/Ordem";
 import { LinksExtras } from "@/componentes/LinksExtras";
 import { doDono } from "@/lib/dados";
+import { SeletorDeCor } from "@/componentes/painel/SeletorDeCor";
+import { podePersonalizar } from "@/lib/plano";
+import { BASE_DO_TEMA, lerVisual } from "@/lib/visual";
+import type { Negocio } from "@/lib/tipos";
 
 import { exigirLogin } from "@/app/painel/vitrine";
 
 export const dynamic = "force-dynamic";
+
+/** A cor da lista de links, escolhida junto da lista que ela pinta. */
+function CorDosLinks({ negocio }: { negocio: Negocio }) {
+  const pode = podePersonalizar(negocio.plano);
+  const cores = negocio.visual ? lerVisual(negocio.visual).cores : null;
+  const base = BASE_DO_TEMA[negocio.tema] ?? BASE_DO_TEMA.areia;
+  return (
+    <div className="rounded-2xl border border-borda bg-superficie p-4">
+      <SeletorDeCor
+        name="cor-links"
+        nome="Cor dos links"
+        dica={
+          pode
+            ? "Pinta o texto dos links da lista. No padrão, segue a cor de destaque."
+            : "A cor dos links faz parte do plano pago."
+        }
+        inicial={cores?.links ?? null}
+        padrao={cores?.destaque ?? base.destaque}
+        desligado={!pode}
+      />
+    </div>
+  );
+}
 
 /** O endereço curtinho, para caber na linha fechada do celular. */
 function enxuto(url: string): string {
@@ -237,6 +264,8 @@ export default async function LinksEBotoesDaPagina({
                 />
               </Cartao>
             ))}
+
+            <CorDosLinks negocio={negocio} />
 
             <fieldset
               id="acrescentar"

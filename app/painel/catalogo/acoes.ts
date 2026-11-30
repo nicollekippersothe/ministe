@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { guardar } from "../guardar";
 import { doDono } from "@/lib/dados";
 import { lerPreco } from "@/lib/formato";
+import { conferirLink } from "@/lib/links";
 import { podeCatalogo } from "@/lib/plano";
 import type { Item, Negocio } from "@/lib/tipos";
 
@@ -107,6 +108,20 @@ function lerItens(f: FormData, atuais: Item[]): Leitura {
     const preco = precoDoItem(f, `item-${i}`);
     if (!preco.ok) return { ok: false, erro: "preco", onde: String(i) };
 
+    // O botão do cartão. O endereço passa pelo portão de lib/links.ts, como
+    // todo link digitado (regra 7 do AGENTS.md).
+    const tipoBruto = texto(f, `item-${i}-botao`);
+    const botaoTipo =
+      tipoBruto === "link" || tipoBruto === "nenhum" ? tipoBruto : "whatsapp";
+    let botaoUrl: string | null = null;
+    if (botaoTipo === "link") {
+      const conferido = conferirLink(texto(f, `item-${i}-botao-url`) ?? "");
+      if (!conferido.ok) {
+        return { ok: false, erro: `link_${conferido.motivo}`, onde: String(i) };
+      }
+      botaoUrl = conferido.url;
+    }
+
     itens.push({
       id,
       titulo,
@@ -114,6 +129,9 @@ function lerItens(f: FormData, atuais: Item[]): Leitura {
       precoCentavos: preco.centavos,
       fotos: guardadas.get(id) ?? [],
       ativo: f.get(`item-${i}-ativo`) === "on",
+      botaoTipo,
+      botaoRotulo: botaoTipo === "nenhum" ? null : texto(f, `item-${i}-botao-rotulo`),
+      botaoUrl,
     });
   }
 
@@ -353,15 +371,6 @@ export async function removerItem(alvo: number, formData: FormData) {
  * para a própria tela. A chave dos preços já tinha lugar aqui. Formulário separado do da lista: gravar uma
  * opção não mexe nos itens, e gravar os itens não mexe nas opções.
  */
-const TITULOS_VALIDOS = [
-  "Catálogo",
-  "Cardápio",
-  "Serviços",
-  "Produtos",
-  "Aulas e planos",
-  "Atendimentos",
-];
-
 export async function salvarTituloDoCatalogo(formData: FormData) {
   const negocio = await doDono();
   if (!podeCatalogo(negocio.plano)) redirect(TELA);
@@ -370,8 +379,8 @@ export async function salvarTituloDoCatalogo(formData: FormData) {
   await guardar(
     {
       ...negocio,
-      tituloCatalogo:
-        titulo !== null && TITULOS_VALIDOS.includes(titulo) ? titulo : "Catálogo",
+      // Texto livre, de 1 a 30 letras (titulo_catalogo_tamanho no banco).
+      tituloCatalogo: titulo !== null ? titulo.slice(0, 30) : "Catálogo",
     },
     TELA,
   );

@@ -154,7 +154,7 @@ create table public.negocios (
   ),
   constraint tema_conhecido check (tema in ('areia', 'noite', 'menta')),
   constraint fonte_conhecida check (
-    fonte in ('editorial', 'artesanal', 'moderno', 'marcante', 'direto')
+    fonte in ('moderno', 'editorial', 'artesanal', 'marcante', 'direto', 'playfair', 'lora', 'cormorant', 'dmserif', 'baskerville', 'fatface', 'bebas', 'oswald', 'montserrat', 'poppins', 'raleway', 'quicksand', 'nunito', 'grotesk', 'syne', 'manrope', 'outfit', 'sora', 'lexend', 'josefin', 'caveat', 'pacifico', 'dancing', 'fredoka', 'bitter', 'robotoslab', 'cinzel', 'alfaslab', 'youngserif', 'prata')
   ),
   constraint visual_formato check (
     visual is null or (
@@ -233,8 +233,17 @@ create table public.itens (
   -- Nulo significa sem preço, e a linha do preço some da página.
   preco_centavos integer,
   ativo boolean not null default true,
+  -- O botao do cartao: conversa no WhatsApp (padrao), link proprio ou nenhum.
+  botao_tipo text not null default 'whatsapp',
+  botao_rotulo text,
+  botao_url text,
   criado_em timestamptz not null default now(),
 
+  constraint botao_tipo_conhecido check (botao_tipo in ('whatsapp', 'link', 'nenhum')),
+  constraint botao_rotulo_tamanho check (botao_rotulo is null or length(btrim(botao_rotulo)) between 1 and 30),
+  constraint botao_url_valido check (
+    botao_url is null or (botao_tipo = 'link' and botao_url ~ '^https://')
+  ),
   constraint titulo_preenchido check (length(btrim(titulo)) between 1 and 80),
   constraint descricao_tamanho check (descricao is null or length(descricao) <= 280),
   constraint preco_nao_negativo check (preco_centavos is null or preco_centavos >= 0),
@@ -525,6 +534,8 @@ returns trigger
 language plpgsql
 set search_path = public, pg_temp
 as $$
+declare
+  v_visual jsonb;
 begin
   if current_user in ('service_role', 'postgres') then
     return new;
@@ -537,11 +548,19 @@ begin
     new.fonte := 'moderno';
     new.visual := null;
   else
-    -- Escolher a letra e do plano pago. Vale a mesma logica dos campos de
-    -- cobranca: o banco devolve o valor de antes, em silencio.
+    -- No plano gratuito valem cinco letras, o formato do topo e o desenho dos
+    -- botoes. As outras trinta letras e as cores sao do plano pago, e o banco
+    -- devolve o valor de antes, em silencio.
     if public.plano_de(old.id) <> 'pago' then
-      new.fonte := old.fonte;
-      new.visual := old.visual;
+      if new.fonte not in ('moderno', 'editorial', 'artesanal', 'marcante', 'direto') then
+        new.fonte := old.fonte;
+      end if;
+      v_visual := jsonb_strip_nulls(jsonb_build_object(
+        'cores', old.visual -> 'cores',
+        'topo', new.visual -> 'topo',
+        'botoes', new.visual -> 'botoes'
+      ));
+      new.visual := nullif(v_visual, '{}'::jsonb);
     end if;
     new.plano := old.plano;
     new.plano_expira_em := old.plano_expira_em;

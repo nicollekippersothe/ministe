@@ -6,7 +6,7 @@ import { Marca } from "@/componentes/Marca";
 import { Rodape } from "@/componentes/Rodape";
 import { porSlug } from "@/lib/dados";
 import { atelie } from "@/lib/exemplos";
-import { FONTE_PADRAO, podeEscolherFonte, type ChaveFonte } from "@/lib/fontes";
+import { chaveEfetiva, type ChaveFonte } from "@/lib/fontes";
 import { preco } from "@/lib/formato";
 import {
   DOCUMENTO,
@@ -46,7 +46,7 @@ const CORTESIA = mesesDeCortesia();
 
 export const metadata: Metadata = {
   title: `Preços, ${NOME_PRODUTO}`,
-  description: `Publicar é gratuito. O plano pago custa ${MENSAL} por mês ou ${ANUAL} por ano, com ${DIAS_DE_TESTE} dias de teste no cartão de crédito, e abre catálogo, horários, cores, a escolha da letra, os números completos e o rodapé só seu.`,
+  description: `Publicar é gratuito. O plano pago custa ${MENSAL} por mês ou ${ANUAL} por ano, com ${DIAS_DE_TESTE} dias de teste no cartão de crédito, e abre catálogo, horários, cores, trinta letras a mais, os números completos e o rodapé só seu.`,
   alternates: { canonical: "/precos" },
 };
 
@@ -58,7 +58,7 @@ export const metadata: Metadata = {
  * exatamente o que o painel abre para quem assina. A página baixa as duas
  * combinações por causa disso, e é o custo de mostrar em vez de descrever.
  */
-const LETRA_DO_PAGO: ChaveFonte = "editorial";
+const LETRA_DO_PAGO: ChaveFonte = "playfair";
 
 /**
  * O mesmo negócio, nos dois planos.
@@ -72,7 +72,7 @@ function noPlano(base: Negocio, plano: Plano): Negocio {
   return {
     ...base,
     plano,
-    fonte: podeEscolherFonte(plano) ? LETRA_DO_PAGO : FONTE_PADRAO,
+    fonte: chaveEfetiva(plano, LETRA_DO_PAGO),
   };
 }
 
@@ -221,7 +221,7 @@ export default async function Precos() {
                 {[
                   {
                     t: "A letra",
-                    d: "Cinco combinações no painel, e a escolhida vale na próxima vez que alguém abrir a página. A padrão continua sendo boa o suficiente para a página gratuita ser compartilhada.",
+                    d: "Cinco letras para todo mundo, e mais trinta no plano pago. A escolhida vale na próxima vez que alguém abrir a página.",
                   },
                   {
                     t: "O rodapé",

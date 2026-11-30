@@ -12,7 +12,7 @@ import { Divisor, Secao } from "./Secao";
 import { acoesDoRodape } from "@/lib/acoes";
 import { receitaDe } from "@/lib/categorias";
 import { EditavelNaPrevia } from "./EditavelNaPrevia";
-import { combinacao, FONTE_PADRAO, podeEscolherFonte } from "@/lib/fontes";
+import { chaveEfetiva, combinacao } from "@/lib/fontes";
 import { localBusiness } from "@/lib/jsonld";
 import { podeCatalogo, podeHorarios } from "@/lib/plano";
 import type { Negocio } from "@/lib/tipos";
@@ -124,9 +124,7 @@ export function PaginaPublica({
    * Conferir aqui nao apaga a escolha: a coluna guarda o que a pessoa
    * escolheu, e volta a valer no dia em que ela assinar de novo.
    */
-  const fonte = combinacao(
-    podeEscolherFonte(negocio.plano) ? negocio.fonte : FONTE_PADRAO,
-  );
+  const fonte = combinacao(chaveEfetiva(negocio.plano, negocio.fonte));
   const respiro = respiroDaBarra(negocio);
   const acoes = acoesDoRodape(negocio);
 
