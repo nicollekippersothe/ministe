@@ -172,22 +172,28 @@ export function initLanding(IMGS) {
       carga.observe(quadro);
     } else { quadro.src = quadro.getAttribute("data-src"); }
 
-    EXEMPLOS.forEach(function (e, i) {
-      var li = document.createElement("li");
-      li.innerHTML = '<button type="button" class="ex" data-i="' + i + '" aria-pressed="' + (i === 0 ? "true" : "false") + '">' + e.of + '</button>';
-      lista.appendChild(li);
-    });
     var botoes = [].slice.call(lista.querySelectorAll(".ex"));
     var atual = 0, timer = null, visivel = false;
     function mostra(i) {
       if (i === atual) return; atual = i;
-      botoes.forEach(function (b, k) { b.setAttribute("aria-pressed", k === i ? "true" : "false"); });
+      botoes.forEach(function (b, k) { if (k === i) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
       quadro.style.opacity = "0";
       setTimeout(function () { quadro.src = "/" + EXEMPLOS[i].s; }, 220);   // trocar de exemplo só acontece depois do primeiro carregamento
     }
     function para() { if (timer) { clearInterval(timer); timer = null; } }
     function inicia() { para(); if (reduced) return; timer = setInterval(function () { if (visivel) mostra((atual + 1) % EXEMPLOS.length); }, 9000); }
-    botoes.forEach(function (b, i) { b.addEventListener("click", function () { para(); mostra(i); }); });
+    botoes.forEach(function (b, i) { b.addEventListener("click", function (ev) { ev.preventDefault(); para(); mostra(i); }); });
+
+    // O aparelho mostra a página na largura de um celular de verdade (390px) e
+    // encolhe o conjunto para caber na moldura. Em 304px a barra de ações quebrava
+    // o rótulo em duas linhas e cobria o texto.
+    var vidro = quadro.parentNode;
+    function ajusta() {
+      var l = vidro.clientWidth; if (!l) return;
+      vidro.style.setProperty("--esc", String(l / 390));
+    }
+    ajusta();
+    if ("ResizeObserver" in window) new ResizeObserver(ajusta).observe(vidro); else window.addEventListener("resize", ajusta);
 
     var raf = 0;
     function passo(t) {

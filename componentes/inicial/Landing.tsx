@@ -84,15 +84,26 @@ const CORPO = `<svg width="0" height="0" style="position:absolute" aria-hidden="
   <div class="noite">
     <section class="aparencia" id="segmentos"><div class="shell">
       <div class="ap">
-        <h2 class="t-h3 ap__tit">Serve para <em>o que você faz.</em></h2>
+        <h2 class="t-h3 ap__tit">Uma página profissional <em>para o seu ofício.</em></h2>
         <div class="palco ap__pal">
           <div class="fone">
-            <iframe id="demo-pagina" class="fone__tela" data-src="/nara-bittencourt" title="Página de exemplo de um negócio, do jeito que o cliente dele vê" tabindex="-1" scrolling="no"></iframe>
+            <span class="fone__ilha" aria-hidden="true"></span>
+            <div class="fone__vidro">
+              <iframe id="demo-pagina" class="fone__tela" data-src="/nara-bittencourt" title="Página de exemplo de um negócio, do jeito que o cliente dele vê" tabindex="-1" scrolling="no"></iframe>
+            </div>
           </div>
         </div>
         <div class="ap__ctl">
-          <p class="ap__txt">Escolha um ofício e veja a página final de verdade. Cada negócio escolhe o próprio visual e coloca serviços, fotos, horários, endereço e links.</p>
-          <ul class="ap__exemplos" aria-label="Exemplos de páginas"><!-- botões injetados por JS --></ul>
+          <p class="ap__txt">Psicóloga, tatuador, massoterapeuta, confeiteira, professora de canto: escolha um ofício e veja a página pronta, do jeito que o cliente abre no celular. Cada profissional define o visual e coloca serviços, preços, fotos, horários de atendimento, endereço e links, com um botão de WhatsApp que já abre a conversa escrita.</p>
+          <ul class="ap__exemplos" aria-label="Ofícios com página de exemplo">
+            <li><a class="ex" href="/nara-bittencourt" data-i="0" aria-current="true" title="Ver a página de exemplo de astrologia">Astrologia</a></li>
+            <li><a class="ex" href="/teo-sarmento" data-i="1" title="Ver a página de exemplo de tatuagem">Tatuagem</a></li>
+            <li><a class="ex" href="/lia-prado" data-i="2" title="Ver a página de exemplo de ilustração">Ilustração</a></li>
+            <li><a class="ex" href="/bia-marconi" data-i="3" title="Ver a página de exemplo de aulas de canto">Canto</a></li>
+            <li><a class="ex" href="/demo" data-i="4" title="Ver a página de exemplo de massoterapia">Massoterapia</a></li>
+            <li><a class="ex" href="/camila-reis" data-i="5" title="Ver a página de exemplo de psicologia">Psicologia</a></li>
+            <li><a class="ex" href="/alecrim-confeitaria" data-i="6" title="Ver a página de exemplo de confeitaria">Confeitaria</a></li>
+          </ul>
           <p class="ap__nota">Páginas de exemplo que montamos.</p>
         </div>
       </div>
