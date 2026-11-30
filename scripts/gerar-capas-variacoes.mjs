@@ -75,13 +75,13 @@ const unica = `<style>${css("#f6f5f3", "#1b1b1b", "#8f4451")}</style>
   ${porta(X_UNICA, S_LUZ, "#1b1b1b", true)}
 </svg>${nome("left:200px;top:965px")}`;
 
-// 5. Escuro: a porta some no fundo preto e só a luz desenha o símbolo.
+// 5. Escuro: porta branca no fundo preto, com a luz no vão.
 const X_ESC = 780 - 8 * S_LUZ;
 const escuro = `<style>${css("#0d0c0b", "#f5f1e8", "#d98a99")}</style>
 <svg viewBox="0 0 2400 1350">${defs("#8f4451", "#e0a15f", "#f7e0a8")}
   <filter id="suave" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="10"/></filter>
   <polygon filter="url(#suave)" points="${X_ESC + 8 * S_LUZ},${CHAO} ${X_ESC + 13.2 * S_LUZ},${CHAO} ${X_ESC + 13.2 * S_LUZ + 420},1350 ${X_ESC + 8 * S_LUZ - 300},1350" fill="url(#chao)"/>
-  ${porta(X_ESC, S_LUZ, "#0d0c0b", true)}
+  ${porta(X_ESC, S_LUZ, "#f5f1e8", true)}
 </svg>${nome("left:1500px;top:850px")}`;
 
 mkdirSync("public/marca", { recursive: true });
