@@ -382,6 +382,9 @@ function linhaDoItem(item: Item, ordem: number) {
     descricao: item.descricao,
     preco_centavos: item.precoCentavos,
     ativo: item.ativo,
+    botao_tipo: item.botaoTipo ?? "whatsapp",
+    botao_rotulo: item.botaoRotulo ?? null,
+    botao_url: item.botaoUrl ?? null,
   };
 }
 

@@ -133,7 +133,7 @@ export default async function Informacoes({
           ["#nome", "Nome e frase"],
           ["#whatsapp", "WhatsApp"],
           ["#endereco", "Endereço"],
-          ["#link", "Link e fuso"],
+          ["#link", "Link da página"],
         ].map(([href, rotulo]) => (
           <a
             key={href}
@@ -286,38 +286,35 @@ export default async function Informacoes({
         </EscolhaDoEndereco>
 
         {/*
-          O link e o fuso ficam por último e recolhidos: quem já escolheu o
-          endereço no cadastro raramente volta aqui, e o fuso só interessa a
-          quem atende fora do horário de Brasília. Abre sozinho quando o servidor
+          O link da página fica à vista, porque é a coisa que a pessoa mais
+          quer mudar depois do cadastro (o primeiro endereço sai do nome
+          digitado às pressas). Só o fuso fica recolhido: interessa a quem
+          atende fora do horário de Brasília. Abre sozinho quando o servidor
           recusou o link, para a frase aparecer junto do campo.
         */}
         <div id="link" className="scroll-mt-32">
-          <GrupoRecolhivel
-            titulo="Link da página e fuso horário"
-            resumo={`${DOMINIO_PUBLICO}/${negocio.slug}`}
-            aberto={(params.erro ?? "").startsWith("slug_")}
-          >
-            <Texto
-              id="slug"
-              rotulo="O link da sua página"
-              dica={`Hoje ele é ${DOMINIO_PUBLICO}/${negocio.slug}. Trocar aqui muda o endereço, e o antigo continua levando para cá.`}
-              valor={negocio.slug}
-              autoCapitalize="none"
-              autoComplete="off"
-              autoCorrect="off"
-              spellCheck={false}
-              inputMode="url"
-              maxLength={30}
-            />
-            <Escolha
-              id="fuso"
-              rotulo="Fuso horário"
-              dica="Define a hora do selo de aberto e fechado, quando a página tem horários."
-              valor={negocio.fuso}
-              opcoes={FUSOS}
-            />
-          </GrupoRecolhivel>
+          <Texto
+            id="slug"
+            rotulo="O link da sua página"
+            dica={`Hoje ele é ${DOMINIO_PUBLICO}/${negocio.slug}. Trocar aqui muda o endereço, e o antigo continua levando para a página.`}
+            valor={negocio.slug}
+            autoCapitalize="none"
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
+            inputMode="url"
+            maxLength={30}
+          />
         </div>
+        <GrupoRecolhivel titulo="Fuso horário" resumo={negocio.fuso} aberto={false}>
+          <Escolha
+            id="fuso"
+            rotulo="Fuso horário"
+            dica="Define a hora do selo de aberto e fechado, quando a página tem horários."
+            valor={negocio.fuso}
+            opcoes={FUSOS}
+          />
+        </GrupoRecolhivel>
 
         <BarraSalvar
           recado={

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { SeletorDeCor } from "./SeletorDeCor";
 import {
   CAMPOS_DE_COR,
   type CoresVisual,
@@ -11,11 +12,11 @@ import {
 } from "@/lib/visual";
 
 /**
- * As cinco cores, com um quadro de amostra que acompanha a digitação.
+ * As quatro cores da página (fundo, cartão, texto e destaque), com um quadro de
+ * amostra que acompanha a escolha. A cor do botão e a dos links ficam junto do
+ * botão e da lista de links.
  *
- * Cada cor tem o seletor do aparelho e o campo de texto com o código, os dois
- * ligados. O formulário envia só o campo de texto (`cor-<chave>`), então
- * continua valendo com JavaScript desligado. Campo em branco quer dizer "usar a
+ * Cada cor é um seletor do aparelho (ver SeletorDeCor). Vazio quer dizer "usar a
  * cor do tema". O quadro usa as mesmas contas da página (lib/visual.ts), e o
  * aviso de contraste aparece antes de a pessoa salvar, que é quando ainda dá
  * para trocar a cor sem perder o resto.
@@ -55,75 +56,19 @@ export function EditorDeCores({
 
   return (
     <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
-      <div className="flex flex-1 flex-col gap-4">
-        {CAMPOS_DE_COR.map((c) => {
-          const atual = cores[c.chave];
-          const valida = atual === "" || normalizarCor(atual) !== null;
-          const id = `cor-${c.chave}`;
-          return (
-            <div key={c.chave}>
-              <label htmlFor={id} className="block text-[0.95rem] font-medium text-texto">
-                {c.nome}
-              </label>
-              <p className="mt-0.5 text-sm text-suave">{c.dica}</p>
-              <div className="mt-2 flex items-center gap-2">
-                <input
-                  type="color"
-                  aria-label={`Escolher ${c.nome.toLowerCase()} no seletor`}
-                  disabled={desligado}
-                  value={
-                    normalizarCor(atual) ??
-                    (c.chave === "links"
-                      ? destaque
-                      : c.chave === "botao"
-                        ? texto
-                        : c.chave === "botaoTexto"
-                          ? letraDoBotao
-                          : base[c.chave])
-                  }
-                  onChange={(e) =>
-                    setCores((v) => ({ ...v, [c.chave]: e.target.value }))
-                  }
-                  className="h-12 w-14 shrink-0 cursor-pointer rounded-xl border border-borda bg-superficie p-1 disabled:opacity-50"
-                />
-                <input
-                  id={id}
-                  name={id}
-                  type="text"
-                  inputMode="text"
-                  autoCapitalize="none"
-                  autoComplete="off"
-                  spellCheck={false}
-                  maxLength={7}
-                  disabled={desligado}
-                  placeholder="Cor do tema"
-                  value={atual}
-                  aria-invalid={!valida}
-                  onChange={(e) =>
-                    setCores((v) => ({ ...v, [c.chave]: e.target.value }))
-                  }
-                  className={`h-12 min-w-0 flex-1 rounded-xl border bg-superficie px-4 text-[1.05rem] text-texto disabled:opacity-50 ${
-                    valida ? "border-borda" : "border-destaque"
-                  }`}
-                />
-                {atual !== "" && !desligado ? (
-                  <button
-                    type="button"
-                    onClick={() => setCores((v) => ({ ...v, [c.chave]: "" }))}
-                    className="inline-flex min-h-11 items-center px-2 text-sm font-medium text-suave underline underline-offset-4"
-                  >
-                    Limpar
-                  </button>
-                ) : null}
-              </div>
-              {!valida ? (
-                <p className="mt-1.5 text-sm text-destaque">
-                  Escreva com # e seis letras ou números, como #8f4451.
-                </p>
-              ) : null}
-            </div>
-          );
-        })}
+      <div className="flex flex-1 flex-col gap-5">
+        {CAMPOS_DE_COR.filter((c) => c.onde === "aparencia").map((c) => (
+          <SeletorDeCor
+            key={c.chave}
+            name={`cor-${c.chave}`}
+            nome={c.nome}
+            dica={c.dica}
+            inicial={inicial[c.chave]}
+            padrao={base[c.chave as keyof typeof base]}
+            desligado={desligado}
+            aoMudar={(cor) => setCores((v) => ({ ...v, [c.chave]: cor ?? "" }))}
+          />
+        ))}
       </div>
 
       <div className="lg:sticky lg:top-8 lg:w-60 lg:shrink-0">

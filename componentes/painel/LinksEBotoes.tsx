@@ -4,6 +4,17 @@ import { useState, type ReactNode } from "react";
 import { BarraSalvar, Botao, Escolha, Texto } from "./Campos";
 import { EscolhaComIcone } from "./EscolhaComIcone";
 import { MapaDaPagina } from "./MapaDaPagina";
+import { SeletorDeCor } from "./SeletorDeCor";
+import Link from "next/link";
+import { podePersonalizar } from "@/lib/plano";
+import {
+  BASE_DO_TEMA,
+  contraste,
+  letraSobre,
+  lerVisual,
+  MIN_CONTRASTE,
+  VISUAL_PADRAO,
+} from "@/lib/visual";
 import { BotaoAcao } from "@/componentes/BarraAcoes";
 import { acoesDoRodape } from "@/lib/acoes";
 import type { Acao, IconeLink, Negocio, TipoAcao } from "@/lib/tipos";
@@ -199,6 +210,75 @@ function Bloco({
   );
 }
 
+/**
+ * As cores do botão principal, junto do botão que elas pintam.
+ *
+ * Moravam numa tela de Aparência com um campo de texto escrito "Cor do tema",
+ * e a pessoa não entendia o que digitar. Aqui há só duas amostras clicáveis e
+ * um botão de exemplo que muda na hora. É recurso do plano pago.
+ */
+function CoresDoBotao({ negocio }: { negocio: Negocio }) {
+  const pode = podePersonalizar(negocio.plano);
+  const cores = (negocio.visual ? lerVisual(negocio.visual) : VISUAL_PADRAO).cores;
+  const base = BASE_DO_TEMA[negocio.tema] ?? BASE_DO_TEMA.areia;
+  const [botao, setBotao] = useState<string | null>(cores.botao);
+  const [letra, setLetra] = useState<string | null>(cores.botaoTexto);
+
+  const fundo = botao ?? cores.texto ?? base.texto;
+  const tinta = letra ?? letraSobre(fundo);
+  const apagada = contraste(tinta, fundo) < MIN_CONTRASTE;
+
+  return (
+    <fieldset className="flex flex-col gap-4 rounded-2xl border border-borda bg-superficie p-4">
+      <legend className="px-1 text-sm font-semibold text-texto">
+        Cores do botão principal
+      </legend>
+      {!pode ? (
+        <p className="-mt-1 text-sm leading-relaxed text-suave">
+          A cor do botão faz parte do plano pago.{" "}
+          <Link
+            href="/painel/plano"
+            className="font-medium text-destaque underline-offset-4 hover:underline"
+          >
+            Ver os planos
+          </Link>
+          .
+        </p>
+      ) : null}
+      <SeletorDeCor
+        name="cor-botao"
+        nome="Cor do botão"
+        inicial={cores.botao}
+        padrao={cores.texto ?? base.texto}
+        desligado={!pode}
+        aoMudar={setBotao}
+      />
+      <SeletorDeCor
+        name="cor-botaoTexto"
+        nome="Cor da letra do botão"
+        inicial={cores.botaoTexto}
+        padrao={letraSobre(fundo)}
+        desligado={!pode}
+        aoMudar={setLetra}
+      />
+      <div aria-hidden className="flex items-center gap-3">
+        <span
+          className="inline-flex h-11 items-center justify-center rounded-full px-5 text-sm font-semibold"
+          style={{ background: fundo, color: tinta }}
+        >
+          Chamar no WhatsApp
+        </span>
+        <span className="text-xs text-suave">Amostra</span>
+      </div>
+      {apagada ? (
+        <p role="status" className="text-sm leading-relaxed text-destaque">
+          A letra fica apagada sobre essa cor de botão. Escolha uma mais forte.
+        </p>
+      ) : null}
+    </fieldset>
+  );
+}
+
 export function LinksEBotoes({
   negocio,
   salvarBotoes,
@@ -385,6 +465,7 @@ export function LinksEBotoes({
               exemploRotulo="Ver os horários livres"
               escrita={secundaria}
             />
+            <CoresDoBotao negocio={negocio} />
             {/* O rótulo diz o que este Salvar grava. São dois na tela, um por
                 seção, e "Salvar" sozinho nos dois deixaria a escolha no ar. */}
             <BarraSalvar recado={recadoDosBotoes}>

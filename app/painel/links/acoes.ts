@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { guardar } from "../guardar";
+import { juntarCores } from "../cores";
 import { doDono } from "@/lib/dados";
 import { iconeConhecido } from "./icones";
 import { conferirLink } from "@/lib/links";
@@ -116,7 +117,10 @@ function linhaAberta(
 
 export async function salvarLinks(formData: FormData) {
   const { negocio, links } = await lista(formData);
-  await guardar({ ...negocio, links }, TELA);
+  // A cor dos links mora junto da lista, no mesmo envio.
+  const cores = juntarCores(negocio, formData, "links");
+  if ("erro" in cores) redirect(`${TELA}?erro=${cores.erro}`);
+  await guardar({ ...negocio, links, visual: cores.visual }, TELA);
   const volta = linhaAberta(links, formData);
   redirect(`${TELA}?salvo=lista${volta.pedaco}${volta.ancora}`);
 }

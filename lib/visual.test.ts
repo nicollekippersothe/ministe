@@ -33,10 +33,13 @@ test("lerVisual cai no padrão com lixo", () => {
   assert.equal(v.cores.texto, null);
 });
 
-test("visualEfetivo: gratuito ignora tudo", () => {
-  const v = lerVisual({ topo: "arco", cores: { fundo: "#ff0000" } });
-  assert.deepEqual(visualEfetivo(v, "gratuito", "areia"), VISUAL_PADRAO);
-  assert.equal(visualEfetivo(v, "pago", "areia").topo, "arco");
+test("visualEfetivo: gratuito mantém topo e botões, e ignora as cores", () => {
+  const v = lerVisual({ topo: "arco", botoes: "reto", cores: { fundo: "#ff0000" } });
+  const g = visualEfetivo(v, "gratuito", "areia");
+  assert.equal(g.topo, "arco");
+  assert.equal(g.botoes, "reto");
+  assert.deepEqual(g.cores, VISUAL_PADRAO.cores);
+  assert.equal(visualEfetivo(v, "pago", "areia").cores.fundo, "#ff0000");
 });
 
 test("texto claro sobre cartão claro é reprovado e sai", () => {

@@ -215,11 +215,30 @@ body {
   letter-spacing: -0.02em;
 }
 
-/* Cada combinação pede um peso e um espaçamento diferente para ficar certa. */
+/* As letras que só têm o peso 400 (peso: 400 em lib/fontes.ts) ficam no peso
+   que têm, em vez de ganhar negrito falso do navegador. */
+[data-fonte="editorial"] .titulo,
+[data-fonte="marcante"] .titulo,
+[data-fonte="dmserif"] .titulo,
+[data-fonte="fatface"] .titulo,
+[data-fonte="bebas"] .titulo,
+[data-fonte="pacifico"] .titulo,
+[data-fonte="alfaslab"] .titulo,
+[data-fonte="youngserif"] .titulo,
+[data-fonte="prata"] .titulo {
+  font-weight: 400;
+}
+
+/* Cada combinação pede um espaçamento diferente para ficar certa. */
 [data-fonte="editorial"] .titulo,
 [data-fonte="marcante"] .titulo {
-  font-weight: 400;
   letter-spacing: -0.01em;
+}
+[data-fonte="bebas"] .titulo,
+[data-fonte="cinzel"] .titulo,
+[data-fonte="oswald"] .titulo,
+[data-fonte="alfaslab"] .titulo {
+  letter-spacing: 0.02em;
 }
 
 [data-fonte="artesanal"] .titulo,

@@ -137,7 +137,7 @@ export const CATEGORIAS: Categoria[] = [
   ], {
     schema: "ProfessionalService",
     nomeDe: "pessoa",
-    tituloCatalogo: "Serviços",
+    tituloCatalogo: "Serviços e produtos",
     mostrarPrecos: false,
   }),
   cat("design", "Design e comunicação", "Serviços", [
@@ -146,7 +146,7 @@ export const CATEGORIAS: Categoria[] = [
   ], {
     schema: "ProfessionalService",
     nomeDe: "pessoa",
-    tituloCatalogo: "Serviços",
+    tituloCatalogo: "Serviços e produtos",
     mostrarPrecos: false,
     galeriaPrimeiro: true,
   }),
@@ -157,7 +157,7 @@ export const CATEGORIAS: Categoria[] = [
   ], {
     schema: "ProfessionalService",
     nomeDe: "pessoa",
-    tituloCatalogo: "Serviços",
+    tituloCatalogo: "Serviços e produtos",
     mostrarPrecos: false,
   }),
   cat("contabilidade", "Contabilidade", "Serviços", [
@@ -166,7 +166,7 @@ export const CATEGORIAS: Categoria[] = [
   ], {
     schema: "AccountingService",
     nomeDe: "pessoa",
-    tituloCatalogo: "Serviços",
+    tituloCatalogo: "Serviços e produtos",
     mostrarPrecos: false,
   }),
   cat("advocacia", "Advocacia", "Serviços", ["advocacia", "advogado", "advogada", "jurídico", "direito"], {
@@ -201,7 +201,7 @@ export const CATEGORIAS: Categoria[] = [
     "eletrodoméstico", "manutenção", "técnico", "ar condicionado"
   ], {
     schema: "ProfessionalService",
-    tituloCatalogo: "Serviços",
+    tituloCatalogo: "Serviços e produtos",
   }),
   cat("reformas", "Reformas e manutenção", "Serviços", [
     "reforma", "pedreiro", "pintor", "pintura", "elétrica",
@@ -209,7 +209,7 @@ export const CATEGORIAS: Categoria[] = [
     "gesso", "obra"
   ], {
     schema: "HomeAndConstructionBusiness",
-    tituloCatalogo: "Serviços",
+    tituloCatalogo: "Serviços e produtos",
     mostrarPrecos: false,
     galeriaPrimeiro: true,
   }),
@@ -219,7 +219,7 @@ export const CATEGORIAS: Categoria[] = [
     "dedetização"
   ], {
     schema: "HomeAndConstructionBusiness",
-    tituloCatalogo: "Serviços",
+    tituloCatalogo: "Serviços e produtos",
   }),
   cat("eventos", "Festas e eventos", "Serviços", [
     "eventos", "festa", "buffet", "decoração", "aniversário",
@@ -237,13 +237,13 @@ export const CATEGORIAS: Categoria[] = [
   ], {
     schema: "BeautySalon",
     nomeDe: "lugar",
-    tituloCatalogo: "Serviços",
+    tituloCatalogo: "Serviços e produtos",
     endereco: "esperado",
   }),
   cat("barbearia", "Barbearia", "Beleza", ["barbearia", "barbeiro", "barba", "corte masculino", "navalha"], {
     schema: "HairSalon",
     nomeDe: "lugar",
-    tituloCatalogo: "Serviços",
+    tituloCatalogo: "Serviços e produtos",
     endereco: "esperado",
   }),
   cat("unhas", "Manicure e nail design", "Beleza", [
@@ -252,7 +252,7 @@ export const CATEGORIAS: Categoria[] = [
   ], {
     schema: "NailSalon",
     nomeDe: "pessoa",
-    tituloCatalogo: "Serviços",
+    tituloCatalogo: "Serviços e produtos",
     galeriaPrimeiro: true,
   }),
   cat("estetica", "Estética e cuidados", "Beleza", [

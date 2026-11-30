@@ -21,10 +21,11 @@ import {
   legendaDaFoto,
 } from "@/lib/supabase/imagens";
 import { contaProvisoria, servidor, usuarioAtual } from "@/lib/supabase/servidor";
-import { combinacao, FONTE_PADRAO, podeEscolherFonte } from "@/lib/fontes";
+import { chaveEfetiva, combinacao } from "@/lib/fontes";
+import { juntarCores } from "./cores";
 import { normalizarWhatsapp } from "@/lib/formato";
 import { podeCatalogo, podeHorarios, podePersonalizar } from "@/lib/plano";
-import { lerVisual, problemasDeCor, VISUAL_PADRAO, CAMPOS_DE_COR } from "@/lib/visual";
+import { lerVisual, VISUAL_PADRAO } from "@/lib/visual";
 import { conferirFormato, normalizar as normalizarSlug } from "@/lib/slug";
 import { conferirLink, type RecusaLink } from "@/lib/links";
 import type { Acao, Foto, Intervalo, Negocio } from "@/lib/tipos";
@@ -193,58 +194,60 @@ export async function copiarSegundaParaSemana(formData: FormData) {
 export async function salvarAparencia(formData: FormData) {
   const negocio = await doDono();
 
-  // A escolha de letra é do plano pago. Quem está no gratuito fica com a
-  // padrão, e o servidor decide isso, não a tela.
-  if (!podeEscolherFonte(negocio.plano)) {
-    await guardar({ ...negocio, fonte: FONTE_PADRAO }, "/painel/aparencia");
-    redirect("/painel/aparencia?salvo=1");
-  }
-
+  // Cinco letras valem em todos os planos, e as outras trinta são do plano
+  // pago. O servidor decide isso, e a tela só espelha: uma chave fora do plano
+  // volta como a letra que já estava valendo.
   const escolha = texto(formData, "fonte");
-  await guardar(
-    { ...negocio, fonte: combinacao(escolha).chave },
-    "/painel/aparencia",
-  );
+  const fonte = escolha
+    ? chaveEfetiva(negocio.plano, combinacao(escolha).chave)
+    : negocio.fonte;
+  await guardar({ ...negocio, fonte }, "/painel/aparencia");
   redirect("/painel/aparencia?salvo=1");
 }
 
 /**
- * Grava cores, formato do topo e desenho dos botões.
+ * Grava formato do topo, desenho dos botões e as quatro cores da página.
  *
- * Do plano pago, conferido aqui no servidor. Cor que deixaria o texto
- * ilegível sobre o cartão volta com `?erro=cor_<campo>` e nada é gravado, para
- * a pessoa corrigir em vez de a página sair com a cor trocada em silêncio.
- * "Voltar ao padrão do tema" grava o padrão, que o banco guarda como nulo.
+ * Topo e botões valem em todos os planos. As cores são do plano pago,
+ * conferido aqui no servidor. Cor que deixaria o texto ilegível sobre o cartão
+ * volta com `?erro=cor_<campo>` e nada é gravado, para a pessoa corrigir em
+ * vez de a página sair com a cor trocada em silêncio. A cor do botão e a dos
+ * links são gravadas nas telas delas (`juntarCores`), e este envio não mexe
+ * nelas. "Voltar ao visual do tema" zera as cores e o formato.
  */
 export async function salvarVisual(formData: FormData) {
   const negocio = await doDono();
   const tela = "/painel/aparencia";
-  if (!podePersonalizar(negocio.plano)) redirect(tela);
 
   if (formData.get("acao") === "padrao") {
-    await guardar({ ...negocio, visual: VISUAL_PADRAO }, tela);
+    const atual = negocio.visual ? lerVisual(negocio.visual) : VISUAL_PADRAO;
+    await guardar(
+      {
+        ...negocio,
+        // No gratuito as cores gravadas ficam guardadas, e só o formato volta.
+        visual: podePersonalizar(negocio.plano)
+          ? VISUAL_PADRAO
+          : { ...VISUAL_PADRAO, cores: atual.cores },
+      },
+      tela,
+    );
     redirect(`${tela}?salvo=1`);
   }
 
-  const cores = Object.fromEntries(
-    CAMPOS_DE_COR.map((c) => [c.chave, texto(formData, `cor-${c.chave}`)]),
-  );
-  const visual = lerVisual({
-    cores,
+  const formato = lerVisual({
     topo: texto(formData, "topo"),
     botoes: texto(formData, "botoes"),
   });
+  const junto = juntarCores(negocio, formData, "aparencia");
+  if ("erro" in junto) redirect(`${tela}?erro=${junto.erro}`);
 
-  // Cor digitada que não é uma cor vira recusa, e não "padrão" calado.
-  for (const c of CAMPOS_DE_COR) {
-    if (cores[c.chave] && visual.cores[c.chave] === null) {
-      redirect(`${tela}?erro=cor_formato`);
-    }
-  }
-  const ruins = problemasDeCor(visual.cores, negocio.tema);
-  if (ruins.length > 0) redirect(`${tela}?erro=cor_${ruins[0]}`);
-
-  await guardar({ ...negocio, visual }, tela);
+  await guardar(
+    {
+      ...negocio,
+      visual: { ...junto.visual, topo: formato.topo, botoes: formato.botoes },
+    },
+    tela,
+  );
   redirect(`${tela}?salvo=1`);
 }
 
@@ -312,11 +315,16 @@ export async function salvarAcoes(formData: FormData) {
     redirect(`/painel/links?erro=link_${secundaria.erro}&onde=botao`);
   }
 
+  // A cor do botão e a da letra moram junto do botão, no mesmo envio.
+  const cores = juntarCores(negocio, formData, "botao");
+  if ("erro" in cores) redirect(`/painel/links?erro=${cores.erro}&onde=botao`);
+
   await guardar(
     {
       ...negocio,
       acaoPrincipal: principal.acao,
       acaoSecundaria: secundaria.acao,
+      visual: cores.visual,
     },
     "/painel/links",
   );
@@ -579,6 +587,7 @@ export async function salvarImagemDoNegocio(
 export async function salvarFotoDoItem(
   itemId: string,
   caminho: string | null,
+  medida?: { largura: number; altura: number },
 ): Promise<GravacaoDeImagem> {
   const negocio = await doDono();
   if (!podeCatalogo(negocio.plano)) {
@@ -595,8 +604,23 @@ export async function salvarFotoDoItem(
     if (id === null || !caminhoValido(caminho, id, PASTA_DO_ITEM)) {
       return { ok: false, recusa: "imagem", motivo: "guardar" };
     }
+    // A medida chega do navegador, que acabou de reduzir o arquivo. Server
+    // Action é endereço público, então o número é conferido: inteiro e dentro
+    // do que a redução produz. Fora disso vale a medida padrão da pasta.
+    const certa =
+      medida !== undefined &&
+      Number.isInteger(medida.largura) &&
+      Number.isInteger(medida.altura) &&
+      medida.largura >= 1 &&
+      medida.altura >= 1 &&
+      medida.largura <= 4000 &&
+      medida.altura <= 4000;
     fotos = [
-      { url: caminho, alt: legendaDaFoto(alvo.titulo), ...MEDIDAS[PASTA_DO_ITEM] },
+      {
+        url: caminho,
+        alt: legendaDaFoto(alvo.titulo),
+        ...(certa ? medida : MEDIDAS[PASTA_DO_ITEM]),
+      },
     ];
   }
 

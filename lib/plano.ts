@@ -49,6 +49,10 @@ export function podeHorarios(plano: string): boolean {
   return plano === "pago";
 }
 
+/**
+ * As cores da página. Formato do topo, desenho dos botões e cinco letras são
+ * de todos os planos, e por isso não têm função aqui.
+ */
 export function podePersonalizar(plano: string): boolean {
   return plano === "pago";
 }

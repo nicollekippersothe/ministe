@@ -48,14 +48,21 @@ export const BOTOES: { valor: Botoes; nome: string }[] = [
   { valor: "reto", nome: "Reto" },
 ];
 
-export const CAMPOS_DE_COR: { chave: keyof CoresVisual; nome: string; dica: string }[] = [
-  { chave: "fundo", nome: "Fundo da página", dica: "A cor atrás do cartão, vista nas laterais do monitor." },
-  { chave: "cartao", nome: "Fundo do cartão", dica: "A cor onde ficam o nome, os horários e o catálogo." },
-  { chave: "texto", nome: "Cor do texto", dica: "Nome, frase e títulos." },
-  { chave: "destaque", nome: "Cor de destaque", dica: "Selos, foco e detalhes." },
-  { chave: "links", nome: "Cor dos links", dica: "A lista de links. Em branco, segue o destaque." },
-  { chave: "botao", nome: "Cor do botão", dica: "O botão principal, como o Chamar no WhatsApp. Em branco, segue a cor do texto." },
-  { chave: "botaoTexto", nome: "Letra do botão", dica: "Em branco, a página escolhe clara ou escura para ler bem sobre o botão." },
+/**
+ * Onde cada cor se escolhe. As quatro da página moram em Aparência; a do botão
+ * mora junto do botão, e a dos links junto da lista de links, que é onde a
+ * pessoa já está olhando para aquilo que vai pintar.
+ */
+export type OndeDaCor = "aparencia" | "botao" | "links";
+
+export const CAMPOS_DE_COR: { chave: keyof CoresVisual; nome: string; dica: string; onde: OndeDaCor }[] = [
+  { chave: "fundo", nome: "Fundo da página", dica: "A cor atrás do cartão, vista nas laterais do monitor.", onde: "aparencia" },
+  { chave: "cartao", nome: "Fundo do cartão", dica: "A cor onde ficam o nome, os horários e o catálogo.", onde: "aparencia" },
+  { chave: "texto", nome: "Cor do texto", dica: "Nome, frase e títulos.", onde: "aparencia" },
+  { chave: "destaque", nome: "Cor de destaque", dica: "Selos, foco e detalhes.", onde: "aparencia" },
+  { chave: "links", nome: "Cor dos links", dica: "A lista de links. Quando fica no padrão, segue o destaque.", onde: "links" },
+  { chave: "botao", nome: "Cor do botão", dica: "O botão principal, como o Chamar no WhatsApp. No padrão, segue a cor do texto.", onde: "botao" },
+  { chave: "botaoTexto", nome: "Cor da letra do botão", dica: "No padrão, a página escolhe clara ou escura para ler bem sobre o botão.", onde: "botao" },
 ];
 
 export const VISUAL_PADRAO: Visual = {
@@ -157,7 +164,9 @@ export function letraSobre(fundo: string): string {
 }
 
 /**
- * O visual que vale agora: o gravado no plano pago, o padrão no gratuito.
+ * O visual que vale agora. Formato do topo e desenho dos botões valem em todos
+ * os planos; as cores são do plano pago, e no gratuito voltam às do tema (o
+ * que ficou gravado continua guardado).
  * Cor reprovada em contraste sai sozinha, o resto da escolha continua.
  */
 export function visualEfetivo(
@@ -165,8 +174,11 @@ export function visualEfetivo(
   plano: Plano | string,
   tema: string,
 ): Visual {
-  if (plano !== "pago" || !visual) return VISUAL_PADRAO;
+  if (!visual) return VISUAL_PADRAO;
   const v = lerVisual(visual);
+  if (plano !== "pago") {
+    return { ...VISUAL_PADRAO, topo: v.topo, botoes: v.botoes };
+  }
   const ruins = new Set(problemasDeCor(v.cores, tema));
   const cores = { ...v.cores };
   for (const r of ruins) cores[r] = null;

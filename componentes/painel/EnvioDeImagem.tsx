@@ -213,7 +213,10 @@ export function EnvioDeImagem({
    * de informações seguem escritos do mesmo jeito de sempre. Ação de servidor
    * atravessa de página para cá como qualquer prop.
    */
-  gravar?: (caminho: string | null) => Promise<GravacaoDeImagem>;
+  gravar?: (
+    caminho: string | null,
+    medida?: { largura: number; altura: number },
+  ) => Promise<GravacaoDeImagem>;
 }) {
   const router = useRouter();
   const cliente = useRef<ClienteDoNavegador | null>(null);
@@ -293,7 +296,9 @@ export function EnvioDeImagem({
      moldura de 4 por 3 do cartão, e o `object-cover` corta pelo centro. */
   const focavel = pasta === "capa";
   const mostrada = previa ?? enderecoPublico(caminhoGuardado(caminho));
-  const gravarCaminho = gravar ?? ((c: string | null) => salvarImagemDoNegocio(pasta, c));
+  const gravarCaminho =
+    gravar ??
+    ((c: string | null) => salvarImagemDoNegocio(pasta, c));
 
   /*
    * O cliente do Supabase entra sob demanda, e não no pacote da tela.
@@ -378,7 +383,18 @@ export function EnvioDeImagem({
         return;
       }
 
-      const gravado = await gravarCaminho(preparo.caminho);
+      // A medida verdadeira do arquivo que subiu. A foto de item é gravada com ela,
+      // e o cartão do catálogo monta o quadro na proporção da imagem.
+      let medida: { largura: number; altura: number } | undefined;
+      try {
+        const lida = await createImageBitmap(arquivo);
+        medida = { largura: lida.width, altura: lida.height };
+        lida.close();
+      } catch {
+        medida = undefined;
+      }
+
+      const gravado = await gravarCaminho(preparo.caminho, medida);
       if (!gravado.ok) {
         // O arquivo subiu e a coluna ficou como estava, então ele já nasceu
         // órfão: sai agora, em vez de esperar a varredura de imagens_orfas.
