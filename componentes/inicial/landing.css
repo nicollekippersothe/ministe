@@ -187,7 +187,7 @@ footer .feito b { color: var(--ink); font-weight: 600; }
 .noite { position: relative; z-index: 2; background: var(--wine); color: var(--wine-tx); }
 .aparencia { padding-block: calc(var(--body) * 2.6); }
 .ap { display: grid; gap: calc(var(--body) * 1.3); grid-template-areas: "tit" "pal" "ctl"; }
-.ap__tit { grid-area: tit; color: var(--wine-tx); max-width: 18ch; }
+.ap__tit { grid-area: tit; color: var(--wine-tx); max-width: 20ch; }
 .ap__tit em { color: var(--wine-em); }
 .ap__pal { grid-area: pal; }
 .ap__ctl { grid-area: ctl; }
@@ -197,10 +197,18 @@ footer .feito b { color: var(--ink); font-weight: 600; }
   .ap__ctl { align-self: start; }
 }
 .palco { display: flex; justify-content: center; }
-.fone { width: min(100%, 20rem); padding: .5rem; border-radius: 2.4rem; background: #0b0a08; box-shadow: 0 0 0 1px rgba(255,255,255,.12), 0 2em 3.4em -1.6em rgba(0,0,0,.65); }
+/* O aparelho precisa aparecer sobre o vinho: aro claro de metal escovado, fio
+   interno escuro e um clarão atrás, senão a tela escura some na moldura escura. */
+.palco { position: relative; isolation: isolate; }
+.palco::before { content: ""; position: absolute; inset: 6% -8% 2%; z-index: -1; background: radial-gradient(closest-side, rgba(236,154,168,.30), rgba(236,154,168,0) 100%); }
+.fone { position: relative; width: min(100%, 20rem); padding: .55rem; border-radius: 2.6rem; background: linear-gradient(155deg, #d9d3cf 0%, #8f8884 30%, #4a4543 55%, #a59e9a 100%); box-shadow: 0 0 0 1px rgba(255,255,255,.28), inset 0 0 0 1px rgba(0,0,0,.45), 0 2em 3.4em -1.4em rgba(0,0,0,.7); }
+.fone::after { content: ""; position: absolute; inset: .55rem; border-radius: 2.05rem; box-shadow: 0 0 0 3px #0b0a08; pointer-events: none; z-index: 2; }
+.fone__ilha { position: absolute; z-index: 3; top: 1.05rem; left: 50%; width: 5.2rem; height: 1.3rem; margin-left: -2.6rem; border-radius: 999px; background: #0b0a08; }
+/* a tela: caixa de altura fixa que recorta a página, escalada para caber */
+.fone__vidro { --esc: .78; position: relative; overflow: hidden; height: min(54vh, 25rem); min-height: 20rem; border-radius: 2.05rem; background: #0b0b16; }
 /* o iframe não recebe toque: rolar a página nunca fica preso na rolagem de dentro */
-.fone__tela { display: block; width: 100%; height: min(54vh, 25rem); min-height: 20rem; transition: opacity .22s ease; border: 0; border-radius: 1.9rem; background: #0b0b16; pointer-events: none; }
-@media (min-width: 940px) { .fone__tela { height: min(68vh, 34rem); } }
+.fone__tela { position: absolute; top: 0; left: 0; display: block; width: 390px; height: calc(100% / var(--esc)); transform: scale(var(--esc)); transform-origin: 0 0; transition: opacity .22s ease; border: 0; background: #0b0b16; pointer-events: none; }
+@media (min-width: 940px) { .fone__vidro { height: min(68vh, 34rem); } }
 
 .console__row { display: flex; flex-direction: column; gap: .45rem; min-width: 0; }
 .console__lbl { font-size: .86rem; font-weight: 600; color: var(--wine-mut); }
@@ -274,11 +282,11 @@ footer .feito b { color: var(--ink); font-weight: 600; }
 .hero .placa-msg:not(:empty) { background: var(--paper); border-radius: 999px; padding: .15rem .8rem; width: fit-content; margin-inline: auto; }
 
 /* texto curto e a escolha do exemplo ao lado do celular */
-.ap__txt { font-size: 1.12em; line-height: 1.5; color: var(--wine-mut); max-width: 36ch; }
+.ap__txt { font-size: 1.08em; line-height: 1.55; color: var(--wine-mut); max-width: 46ch; }
 .ap__exemplos { list-style: none; display: flex; flex-wrap: wrap; gap: .45rem; margin-top: 1.1rem; }
-.ex { cursor: pointer; min-height: 40px; padding: .4rem .95rem; border: 1px solid var(--wine-line); border-radius: 999px; background: rgba(255,255,255,.05); color: var(--wine-tx); font: 500 .92rem var(--sans); transition: background-color .2s, color .2s, border-color .2s; }
+.ex { display: inline-flex; align-items: center; text-decoration: none; cursor: pointer; min-height: 44px; padding: .4rem .95rem; border: 1px solid var(--wine-line); border-radius: 999px; background: rgba(255,255,255,.05); color: var(--wine-tx); font: 500 .92rem var(--sans); transition: background-color .2s, color .2s, border-color .2s; }
 .ex:hover { border-color: var(--wine-mut); }
-.ex[aria-pressed="true"] { background: var(--wine-tx); color: var(--wine); border-color: var(--wine-tx); }
+.ex[aria-current="true"] { background: var(--wine-tx); color: var(--wine); border-color: var(--wine-tx); }
 .ex:focus-visible { outline: 2px solid var(--wine-em); outline-offset: 2px; }
 
 /* os links de âncora (#comecar, #preco) param abaixo da barra fixa, e não debaixo dela */
@@ -296,7 +304,7 @@ footer .feito b { color: var(--ink); font-weight: 600; }
   .nav__cta .entrar:hover { color: var(--lime); opacity: 1; }
   .aba { transition: background-color .2s ease, color .2s ease, border-color .2s ease; }
   .aba[aria-selected="false"]:hover { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); background: color-mix(in srgb, var(--accent) 7%, transparent); }
-  .ex[aria-pressed="false"]:hover { background: rgba(255,255,255,.13); border-color: var(--wine-em); color: #fff; }
+  .ex:not([aria-current]):hover { background: rgba(255,255,255,.13); border-color: var(--wine-em); color: #fff; }
   .plano.free .cta:hover { background: #b6da3d; }
   .plano.pago .cta:hover { background: #fff; }
   .rodape-links a:hover, footer .feito:hover b { color: var(--accent); }
@@ -339,7 +347,7 @@ footer .in { font-size: 14px; }
 .nav__cta .join, .nav__cta .entrar { display: inline-flex; align-items: center; min-height: 44px; }
 .nav__cta .join { padding-inline: 1.1rem; }
 .placa input { min-height: 44px; }
-.ap__exemplos button { min-height: 44px; }
+
 .rodape-links a { min-width: 44px; justify-content: center; }
 @media (min-width: 900px) {
   .aba[aria-selected="true"] { border-top-color: var(--accent); box-shadow: 0 -1px 0 var(--accent); }
