@@ -39,7 +39,7 @@ const nome = (x, y, f, tinta, destaque) =>
 
 const opcoes = {
   // A. O símbolo em escala de parede, cortado pelo pé da imagem. O gesto bold.
-  a: base(AREIA, `<svg viewBox="0 0 2400 1350">${simbolo(1500, 1500, 66, TINTA, MARSALA)}</svg>` +
+  a: base(AREIA, `<svg viewBox="0 0 2400 1350">${simbolo(1400, 1440, 52, TINTA, MARSALA)}</svg>` +
     nome(200, 560, 170, TINTA, MARSALA) +
     `<div class="t" style="left:206px;top:790px;font:400 40px/1.3 P;color:${APOIO}">A porta de entrada do seu trabalho.</div>`),
 
