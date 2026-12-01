@@ -78,7 +78,13 @@ export default async function Previa({
   const visual = lerVisual(gravado.visual);
   // Cores do rascunho: `cor-<chave>` presente na URL manda, e vazio quer dizer
   // "cor do tema". A leitura descarta o que não for cor.
-  const cores: Record<string, string | null> = { ...visual.cores };
+  const temaNovo = temaConhecido(params.tema) ? params.tema : gravado.tema;
+  // Trocar de tema pronto apaga as cores personalizadas: elas ficam por cima do
+  // tema, e sem isto a troca pareceria não fazer nada.
+  const cores: Record<string, string | null> =
+    temaNovo !== gravado.tema
+      ? Object.fromEntries(CAMPOS_DE_COR.map((c) => [c.chave, null]))
+      : { ...visual.cores };
   for (const c of CAMPOS_DE_COR) {
     const v = params[`cor-${c.chave}`];
     if (v !== undefined) cores[c.chave] = v === "" ? null : v;
@@ -92,7 +98,7 @@ export default async function Previa({
     ...gravado,
     visual: rascunho,
     fonte: fonte ? combinacao(fonte).chave : gravado.fonte,
-    tema: temaConhecido(params.tema) ? params.tema : gravado.tema,
+    tema: temaNovo,
   };
 
   /*

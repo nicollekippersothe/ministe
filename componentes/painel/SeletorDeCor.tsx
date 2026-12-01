@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { normalizarCor } from "@/lib/visual";
 
 /**
@@ -38,6 +38,27 @@ export function SeletorDeCor({
 }) {
   const [cor, setCor] = useState<string | null>(normalizarCor(inicial));
   const id = `seletor-${name}`;
+
+  // A função de fora muda a cada render. Guardada numa ref, o ouvinte abaixo
+  // registra uma vez só: recriado a cada render, ele perdia os seletores
+  // seguintes no meio do mesmo evento.
+  const aviso = useRef(aoMudar);
+  useEffect(() => {
+    aviso.current = aoMudar;
+  });
+
+  // Escolher um tema pronto, na mesma tela, devolve esta cor ao tema.
+  useEffect(() => {
+    function tema(e: Event) {
+      const alvo = e.target;
+      if (alvo instanceof HTMLInputElement && alvo.type === "radio" && alvo.name === "tema" && alvo.checked) {
+        setCor(null);
+        aviso.current?.(null);
+      }
+    }
+    document.addEventListener("change", tema);
+    return () => document.removeEventListener("change", tema);
+  }, []);
 
   function mudar(nova: string | null) {
     setCor(nova);
