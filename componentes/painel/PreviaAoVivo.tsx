@@ -59,6 +59,11 @@ export function PreviaAoVivo({ chave }: { chave: string }) {
       if (!CAMPOS.includes(alvo.name) || !alvo.checked) return;
       setRascunho((antes) => {
         const p = new URLSearchParams(antes);
+        // Tema pronto substitui as cores escolhidas uma a uma: o rascunho de
+        // cor anterior sai, e o tema aparece como ele é.
+        if (alvo.name === "tema") {
+          for (const k of [...p.keys()]) if (k.startsWith("cor-")) p.delete(k);
+        }
         p.set(alvo.name, alvo.value);
         return p.toString();
       });

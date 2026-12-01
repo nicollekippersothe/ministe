@@ -242,7 +242,13 @@ export async function salvarVisual(formData: FormData) {
   // das cores, porque o contraste depende das cores de fábrica do tema novo.
   const temaEscolhido = texto(formData, "tema");
   const tema = temaConhecido(temaEscolhido) ? temaEscolhido : negocio.tema;
-  const junto = juntarCores({ ...negocio, tema }, formData, "aparencia");
+  // Tema pronto novo substitui as cores personalizadas (botão e links
+  // incluídos): elas ficam por cima do tema, e sem isto a troca não aparece.
+  const base: Negocio =
+    tema !== negocio.tema && negocio.visual
+      ? { ...negocio, tema, visual: { ...lerVisual(negocio.visual), cores: VISUAL_PADRAO.cores } }
+      : { ...negocio, tema };
+  const junto = juntarCores(base, formData, "aparencia");
   if ("erro" in junto) redirect(`${tela}?erro=${junto.erro}`);
 
   await guardar(
