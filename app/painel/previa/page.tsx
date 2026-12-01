@@ -111,7 +111,23 @@ export default async function Previa({
    * componente de fora (componentes/painel/PreviaAoVivo.tsx).
    */
   if (nua) {
-    return <PaginaPublica negocio={negocio} urlBase={urlBase} lapis />;
+    /*
+     * A página ocupa o iframe inteiro, sem o logotipo e a moldura do painel
+     * em volta (mesmo recurso da prévia em tela cheia, abaixo). Sem isso a cor
+     * de fundo escolhida só aparecia numa faixa fina e o logotipo do painel
+     * entrava na prévia como se fosse parte da página.
+     */
+    return (
+      <>
+        <style>{SEM_PAINEL_ATRAS}</style>
+        <div
+          data-previa
+          className="fixed inset-0 z-40 overflow-y-auto overscroll-contain bg-fundo"
+        >
+          <PaginaPublica negocio={negocio} urlBase={urlBase} lapis parede />
+        </div>
+      </>
+    );
   }
 
   return (

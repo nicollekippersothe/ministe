@@ -41,6 +41,7 @@ export function PaginaPublica({
   contar = false,
   lapis = false,
   vitrine = false,
+  parede = false,
 }: {
   negocio: Negocio;
   urlBase: string;
@@ -64,6 +65,13 @@ export function PaginaPublica({
    * `app/[slug]/page.tsx` liga, e só para os exemplos e sem banco ligado.
    */
   vitrine?: boolean;
+  /**
+   * Mostra a parede (a cor de fundo atrás do cartão) também em tela estreita.
+   * No celular de verdade o cartão ocupa a largura toda e a parede só aparece
+   * nas laterais do monitor, então a prévia do painel, que tem a largura de um
+   * celular, nunca mostraria a cor de fundo escolhida. Só a prévia liga.
+   */
+  parede?: boolean;
 }) {
   /*
    * Catálogo e horários são do plano pago, e a conferência é feita aqui, no
@@ -199,7 +207,11 @@ export function PaginaPublica({
       */}
       <main
         style={dentroDoCartao}
-        className={`mx-auto w-full max-w-[34rem] overflow-clip bg-superficie ${respiro} sm:my-8 sm:rounded-3xl sm:border sm:border-borda sm:shadow-[0_1px_3px_rgba(28,25,23,0.06),0_12px_36px_-12px_rgba(28,25,23,0.14)] lg:max-w-5xl lg:pb-0 xl:max-w-6xl`}
+        className={`mx-auto w-full max-w-[34rem] overflow-clip bg-superficie ${respiro} ${
+          parede
+            ? "my-3 max-w-[calc(100%-1.5rem)] rounded-3xl border border-borda"
+            : ""
+        } sm:my-8 sm:rounded-3xl sm:border sm:border-borda sm:shadow-[0_1px_3px_rgba(28,25,23,0.06),0_12px_36px_-12px_rgba(28,25,23,0.14)] lg:max-w-5xl lg:pb-0 xl:max-w-6xl`}
       >
         <div className="lg:grid lg:grid-cols-[19rem_1fr] lg:items-start lg:gap-0 xl:grid-cols-[21rem_1fr]">
           <div className="lg:col-span-2">
