@@ -53,8 +53,8 @@ const TELAS = [
     rota: "/criar",
     nome: "Escolher o ramo",
     grupo: "Entrada",
-    focar: "fieldset",
-    nota: "Trinta e cinco ramos em sete grupos, numa lista rolável dentro do formulário. A escolha faz duas coisas que valem dinheiro: vira o tipo que o Google entende (Bakery, Dentist, Florist) e monta a página antes de o dono preencher qualquer campo. Cada opção é um rádio com name e value próprios, então a resposta chega ao servidor até num navegador que só interpreta HTML.",
+    focar: "input[name=categoria_livre]",
+    nota: "O ramo é um campo só, e opcional. A pessoa escreve do jeito dela, e a lista de trinta e cinco ramos aparece como sugestão embaixo. A escolha vira o tipo que o Google entende (Bakery, Dentist, Florist) e monta a página antes de o dono preencher qualquer campo. Sem JavaScript, o texto igual ao nome de um ramo vira a escolha no servidor.",
   },
   {
     id: "criar-busca",
@@ -63,12 +63,12 @@ const TELAS = [
     grupo: "Entrada",
     preparar: async (p) => {
       await p
-        .locator("input[type=search]")
+        .locator("input[name=categoria_livre]")
         .pressSequentially("ensaio", { delay: 40 });
       await p.waitForTimeout(500);
     },
-    focar: "fieldset",
-    nota: "Digitar ensaio deixa Fotografia e vídeo de pé na lista. A procura casa pelo jeito que a pessoa fala, e cada categoria carrega os termos de quem procura: bolo acha Confeitaria, inglês acha Aulas particulares, marmita acha Comida caseira. Quem começa com o que foi digitado aparece primeiro, então caf traz Cafeteria antes de Comida caseira.",
+    focar: "input[name=categoria_livre]",
+    nota: "Digitar ensaio sugere Fotografia e vídeo. A procura casa pelo jeito que a pessoa fala, e cada categoria carrega os termos de quem procura: bolo acha Confeitaria, inglês acha Aulas particulares, marmita acha Comida caseira. Quem começa com o que foi digitado aparece primeiro, então caf traz Cafeteria antes de Comida caseira.",
   },
   {
     id: "criar-escolhida",
@@ -76,11 +76,12 @@ const TELAS = [
     nome: "Ramo escolhido",
     grupo: "Entrada",
     preparar: async (p) => {
-      await p.check("input[name=categoria][value=fotografia]");
+      await p.fill("input[name=categoria_livre]", "ensaio");
+      await p.click('button:has-text("Fotografia e vídeo")');
       await p.waitForTimeout(500);
     },
-    focar: { sel: "fieldset", ancora: "fim" },
-    nota: "Marcada a opção Fotografia e vídeo, a linha embaixo da lista conta o efeito: começa com Ensaios, preço combinado na conversa, e a galeria vem na frente. É a mesma receita que monta a página de verdade, lida de lib/categorias.ts, então a promessa do cadastro e o resultado combinam. Todo campo continua editável depois, no painel.",
+    focar: { sel: "input[name=categoria_livre]", ancora: "fim" },
+    nota: "Tocada a sugestão Fotografia e vídeo, a linha embaixo do campo conta o efeito: começa com Ensaios, preço combinado na conversa, e a galeria vem na frente. É a mesma receita que monta a página de verdade, lida de lib/categorias.ts, então a promessa do cadastro e o resultado combinam. Todo campo continua editável depois, no painel.",
   },
   {
     id: "criar-ocupado",
@@ -89,6 +90,7 @@ const TELAS = [
     grupo: "Entrada",
     preparar: async (p) => {
       await p.fill("#nome", "Doceria da Ana");
+      await p.click("summary:has-text('Trocar o link')");
       await p.fill("input[name=slug]", "painel");
       await p.waitForTimeout(900);
     },

@@ -455,6 +455,25 @@ export function categoriaPorId(id: string | null): Categoria | null {
   return id === null ? null : (PORiD.get(id) ?? null);
 }
 
+/** Dois nomes de ramo iguais, ignorando acento, maiúscula e espaço nas pontas. */
+export function mesmoNome(a: string, b: string): boolean {
+  return achatar(a) === achatar(b);
+}
+
+/** O ramo cujo nome é exatamente o texto, para quem escreveu em vez de tocar. */
+export function categoriaPorNome(texto: string): Categoria | null {
+  const alvo = achatar(texto);
+  if (alvo === "") return null;
+  return (
+    CATEGORIAS.find(
+      (c) =>
+        achatar(c.nome) === alvo ||
+        c.id === alvo ||
+        c.busca.some((b) => achatar(b) === alvo),
+    ) ?? null
+  );
+}
+
 /**
  * A receita de um negócio. Categoria desconhecida, ou a opção "outro" com
  * texto livre, cai no padrão: o texto livre vira descrição e não muda a

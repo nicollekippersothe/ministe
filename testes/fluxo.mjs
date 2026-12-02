@@ -39,6 +39,17 @@ function passo(nome, ok) {
 }
 
 /** Espera o elemento aparecer e devolve se apareceu, em vez de estourar. */
+/**
+ * O link do cadastro mora num `details`, que abre sozinho quando o link é
+ * recusado. Abrir só quando está fechado: tocar de novo fecharia.
+ */
+async function abrirLink(pagina) {
+  const aberto = await pagina.evaluate(
+    () => document.querySelector("details:has(input[name=slug])")?.open,
+  );
+  if (!aberto) await pagina.click("summary:has-text('Trocar o link')");
+}
+
 async function esperar(seletor, tempo = 5000) {
   try {
     await p.waitForSelector(seletor, { timeout: tempo });
@@ -74,6 +85,8 @@ passo(
 );
 
 await p.goto(`${BASE}/criar`, { waitUntil: "networkidle" });
+// O link mora fechado embaixo do nome, e abre ao tocar em "Trocar o link".
+await abrirLink(p);
 await p.fill("input[name=slug]", "Doceria da Ana!!");
 await p.waitForTimeout(800);
 passo(
@@ -121,6 +134,7 @@ passo(
     (await p.textContent(ESTADO_DO_ENDERECO)).includes("disponível"),
 );
 
+await abrirLink(p);
 await p.fill("input[name=slug]", "nicolle-ceramica");
 await p.locator("input[name=nome]").pressSequentially(" Cerâmica", { delay: 30 });
 await p.waitForTimeout(800);
@@ -302,12 +316,13 @@ passo(
   jsDaPublica > 0 && jsDaPublica < NOSSO_JS_MAXIMO,
 );
 
-// A escolha de letra é do plano pago. O negócio de exemplo é gratuito, então
-// as opções aparecem para ver, mas travadas.
+// O gratuito escolhe entre as cinco letras livres. As trinta do plano pago
+// aparecem na lista para ver, mas travadas.
 await p.goto(`${BASE}/painel/aparencia`, { waitUntil: "networkidle" });
 passo(
-  "no plano gratuito a letra fica travada",
-  await p.isDisabled("#fonte-marcante"),
+  "no plano gratuito as letras pagas ficam travadas",
+  (await p.getAttribute('[role=option][id$="-playfair"]', "aria-disabled")) === "true" &&
+    (await p.getAttribute('[role=option][id$="-marcante"]', "aria-disabled")) === "false",
 );
 passo(
   "e a tela explica por quê",
@@ -727,6 +742,7 @@ passo(
 );
 
 await p.goto(`${BASE}/criar`, { waitUntil: "networkidle" });
+await abrirLink(p);
 await p.fill("input[name=slug]", "pix caixa");
 await p.waitForTimeout(800);
 passo(
@@ -738,25 +754,23 @@ passo(
 // A categoria monta a página antes de o dono preencher qualquer coisa
 // ---------------------------------------------------------------------------
 
-await p.goto(`${BASE}/criar`, { waitUntil: "load" });
-const opcoes = "input[name=categoria]";
-const todasAsCategorias = await p.locator(opcoes).count();
+await p.goto(`${BASE}/criar`, { waitUntil: "networkidle" });
+await p.evaluate(() => localStorage.clear());
+await p.reload({ waitUntil: "networkidle" });
+const ramo = "input[name=categoria_livre]";
+const sugestao = (nome) => `button:has-text("${nome}")`;
 
-// A busca só filtra depois que o React assume a tela, e a rolagem some antes
-// disso. Esperar o resultado, em vez de esperar um tempo fixo, é o que faz o
-// teste valer a mesma coisa numa máquina rápida e numa lenta.
-await p.fill("input[type=search]", "ensaio");
+// O ramo é um campo só: a pessoa escreve do jeito dela e a lista sugere.
+await p.fill(ramo, "ensaio");
 passo(
   "a busca acha a categoria por como a pessoa fala, e não pelo nome que demos",
-  todasAsCategorias > 30 &&
-    (await esperar(`${opcoes}[value=fotografia]`)) &&
-    (await p.locator(opcoes).count()) < 5,
+  await esperar(sugestao("Fotografia e vídeo")),
 );
 
-await p.click(`${opcoes}[value=fotografia]`);
+await p.click(sugestao("Fotografia e vídeo"));
 passo(
   "a escolha mostra na hora o que ela muda na página",
-  await esperar('fieldset [aria-live]:has-text("Começa com Ensaios")'),
+  await esperar('[aria-live]:has-text("Começa com Ensaios")'),
 );
 
 /*
@@ -779,6 +793,9 @@ const slugNovo = enderecoNovo.replace(/ /g, "-");
  * é reservado, e morreria aqui.
  */
 await p.fill("input[name=nome]", "Camila Reis");
+// camila-reis é reservado, e o campo do link abre sozinho depois da conferência.
+await p.waitForTimeout(800);
+await abrirLink(p);
 await p.fill("input[name=slug]", enderecoNovo);
 await p.waitForTimeout(800);
 await p.click('button:has-text("Criar página")');
@@ -806,7 +823,8 @@ await g.goto(`${BASE}/criar`, { waitUntil: "load" });
 await g.waitForSelector("[data-previa]");
 
 await g.fill("input[name=nome]", "Rafael Nunes");
-await g.click(`${opcoes}[value=fotografia]`);
+await g.fill(ramo, "ensaio");
+await g.click(sugestao("Fotografia e vídeo"));
 let previa = await g.textContent("[data-previa]");
 passo(
   "a prévia monta a página com o nome digitado, na ordem da categoria",
@@ -814,7 +832,8 @@ passo(
     previa.indexOf("Fotos") < previa.indexOf("Ensaios"),
 );
 
-await g.click(`${opcoes}[value=confeitaria]`);
+await g.fill(ramo, "doce");
+await g.click(sugestao("Confeitaria e doces"));
 previa = await g.textContent("[data-previa]");
 passo(
   "e trocar de ramo remonta a prévia, com o catálogo na frente",
@@ -838,10 +857,11 @@ const seco = await navegador.newContext({
 const h = await seco.newPage();
 await h.goto(`${BASE}/criar`, { waitUntil: "load" });
 // Endereço novo a cada rodada, pelo mesmo motivo do passo anterior.
+// Sem script o link fica fechado, e o servidor tira ele do nome. O ramo
+// escrito igual ao nome de um da lista vira a escolha.
 const slugSemScript = `lanche-sem-script-${processo.pid}`;
-await h.fill("input[name=nome]", "Lanchonete sem script");
-await h.fill("input[name=slug]", slugSemScript);
-await h.check(`${opcoes}[value=lanchonete]`);
+await h.fill("input[name=nome]", `Lanche sem script ${processo.pid}`);
+await h.fill("input[name=categoria_livre]", "Lanchonete");
 await h.click('button:has-text("Criar página")');
 await h.waitForURL(/painel/, { timeout: 20000 });
 await seco.close();
