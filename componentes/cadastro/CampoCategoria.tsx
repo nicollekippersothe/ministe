@@ -12,10 +12,9 @@ import {
 import { Pergunta } from "./Pergunta";
 
 /**
- * Valor enviado quando a pessoa escreve o ramo dela em vez de escolher um da
- * lista. O servidor traduz para categoria nula mais texto livre, que é como o
- * banco guarda. Fica aqui, e não solto no formulário, para os dois lados
- * combinarem pelo mesmo nome.
+ * O valor da antiga opção "Outro". Hoje o ramo escrito à mão é um campo aberto
+ * sempre à vista, mas o valor continua conhecido porque rascunhos guardados e
+ * o servidor ainda podem trazê-lo, e os dois o tratam como "sem escolha".
  */
 export const OUTRO = "outro";
 
@@ -45,7 +44,6 @@ function Opcao({
   rotulo,
   detalhe,
   marcada,
-  exigir,
   aoEscolher,
 }: {
   id: string;
@@ -53,7 +51,6 @@ function Opcao({
   rotulo: string;
   detalhe?: string;
   marcada: boolean;
-  exigir: boolean;
   aoEscolher: (valor: string) => void;
 }) {
   return (
@@ -73,8 +70,13 @@ function Opcao({
         name="categoria"
         value={valor}
         checked={marcada}
-        required={exigir}
         onChange={() => aoEscolher(valor)}
+        // Rádio marcado não dispara onChange ao ser tocado de novo, então o
+        // toque na opção já escolhida a desmarca por aqui. É o que permite
+        // voltar atrás: a pergunta é opcional.
+        onClick={() => {
+          if (marcada) aoEscolher("");
+        }}
         className="h-5 w-5 shrink-0 accent-[var(--c-destaque)]"
       />
       <span className="min-w-0">
@@ -151,7 +153,8 @@ export function CampoCategoria({
 }) {
   const id = useId();
   const [termo, setTermo] = useState("");
-  const [selecionada, setSelecionada] = useState(inicial);
+  // "outro" era a opção antiga: quem volta com ela guardada fica sem escolha.
+  const [selecionada, setSelecionada] = useState(inicial === OUTRO ? "" : inicial);
   const [livre, setLivre] = useState(livreInicial);
 
   const filtrando = termo.trim().length >= MINIMO_BUSCA;
@@ -168,7 +171,6 @@ export function CampoCategoria({
    */
   const escolhaVisivel =
     selecionada === "" ||
-    selecionada === OUTRO ||
     achados.some((c) => c.id === selecionada);
 
   const receita = selecionada === "" ? null : receitaDe(selecionada);
@@ -214,6 +216,9 @@ export function CampoCategoria({
       <legend>
         <Pergunta numero={2}>O que você faz?</Pergunta>
       </legend>
+      <p className="mt-1.5 text-sm text-suave">
+        Opcional. Escolha na lista, escreva com as suas palavras, ou pule.
+      </p>
 
       <label htmlFor={`${id}-busca`} className="sr-only">
         Procure pelo seu ramo
@@ -269,7 +274,6 @@ export function CampoCategoria({
                     rotulo={c.nome}
                     detalhe={c.grupo}
                     marcada={selecionada === c.id}
-                    exigir={escolhaVisivel}
                     aoEscolher={escolher}
                   />
                 ))}
@@ -288,8 +292,7 @@ export function CampoCategoria({
                         valor={c.id}
                         rotulo={c.nome}
                         marcada={selecionada === c.id}
-                        exigir={escolhaVisivel}
-                        aoEscolher={escolher}
+                            aoEscolher={escolher}
                       />
                     ))}
                   </div>
@@ -299,7 +302,7 @@ export function CampoCategoria({
 
             {filtrando && achados.length === 0 ? (
               <p className="px-3.5 py-4 text-sm leading-relaxed text-suave">
-                Escolha Outro e escreva com as suas palavras.
+                Escreva com as suas palavras no campo logo abaixo.
               </p>
             ) : null}
           </div>
@@ -318,48 +321,44 @@ export function CampoCategoria({
           ) : null}
         </div>
 
-        {/* "Outro" mora na mesma caixa da lista, embaixo de uma linha. */}
-        <div className="border-t border-borda p-1.5">
-          <Opcao
-            id={`${id}-${OUTRO}`}
-            valor={OUTRO}
-            rotulo="Outro"
-            detalhe="Escreva com as suas palavras"
-            marcada={selecionada === OUTRO}
-            exigir={escolhaVisivel}
-            aoEscolher={escolher}
-          />
-        </div>
       </div>
 
       {!escolhaVisivel ? (
         <input type="hidden" name="categoria" value={selecionada} />
       ) : null}
 
-      {selecionada === OUTRO ? (
-        <div className="mt-3">
-          <label
-            htmlFor={`${id}-livre`}
-            className="text-[0.95rem] font-medium text-texto"
-          >
-            O seu ramo
-          </label>
-          <input
-            id={`${id}-livre`}
-            name="categoria_livre"
-            value={livre}
-            onChange={(e) => {
-              setLivre(e.target.value);
-              aoMudarLivre?.(e.target.value);
-            }}
-            required
-            minLength={2}
-            maxLength={40}
-            placeholder="apicultura"
-            className="mt-2 w-full rounded-2xl border border-contorno bg-superficie px-4 py-3 text-[1rem] text-texto placeholder:text-suave"
-          />
-        </div>
+      {selecionada !== "" ? (
+        <button
+          type="button"
+          onClick={() => escolher("")}
+          className="mt-1 inline-flex min-h-11 items-center px-1 text-sm font-medium text-suave underline underline-offset-4"
+        >
+          Limpar a escolha
+        </button>
       ) : null}
+
+      <div className="mt-3">
+        <label
+          htmlFor={`${id}-livre`}
+          className="text-[0.95rem] font-medium text-texto"
+        >
+          Ou escreva o seu ramo com as suas palavras
+        </label>
+        <input
+          id={`${id}-livre`}
+          name="categoria_livre"
+          value={livre}
+          onChange={(e) => {
+            setLivre(e.target.value);
+            aoMudarLivre?.(e.target.value);
+          }}
+          minLength={2}
+          maxLength={40}
+          autoComplete="off"
+          placeholder="apicultura"
+          className="mt-2 w-full rounded-2xl border border-contorno bg-superficie px-4 py-3 text-[1rem] text-texto placeholder:text-suave"
+        />
+      </div>
 
       {/*
         Fica montado sempre, mesmo vazio, senão o leitor de tela perde o

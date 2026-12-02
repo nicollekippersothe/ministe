@@ -56,8 +56,8 @@ export async function criarPagina(formData: FormData) {
   const livre = String(formData.get("categoria_livre") ?? "")
     .trim()
     .slice(0, LIVRE_MAXIMO);
-  const categoriaLivre =
-    escolhida === null && livre.length >= LIVRE_MINIMO ? livre : null;
+  // O ramo escrito à mão vale sozinho ou junto da escolha na lista.
+  const categoriaLivre = livre.length >= LIVRE_MINIMO ? livre : null;
 
   /*
    * A volta leva de novo tudo o que a pessoa já respondeu.

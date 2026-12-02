@@ -74,16 +74,25 @@ export function BotaoAcao({
     );
   }
 
+  /*
+   * Ligar e conversar no WhatsApp abrem na mesma aba: o wa.me entrega a pessoa
+   * ao aplicativo ou ao WhatsApp Web, e uma aba nova só deixava a página
+   * esperando atrás. A contagem do clique sai por sendBeacon e sobrevive à
+   * troca de página. Só o link que leva a outro site abre em aba nova.
+   */
+  const mesmaAba =
+    acao.href.startsWith("tel:") || acao.href.startsWith("https://wa.me/");
+
   return (
     <a
       href={acao.href}
-      target={acao.href.startsWith("tel:") ? undefined : "_blank"}
-      rel="noopener noreferrer"
+      target={mesmaAba ? undefined : "_blank"}
+      rel={mesmaAba ? undefined : "noopener noreferrer"}
       data-evento={acao.evento}
       className={`${base} ${cor} transition-colors`}
     >
       {miolo}
-      <span className="sr-only">, abre em outra aba</span>
+      {mesmaAba ? null : <span className="sr-only">, abre em outra aba</span>}
     </a>
   );
 }
