@@ -247,8 +247,6 @@ function Cartao({
           {conversa ? (
             <a
               href={conversa}
-              target="_blank"
-              rel="noopener noreferrer"
               /*
                * Este e o botao que converte a pagina inteira: ele fica no
                * celular de quem esta decidindo pedir, e com 20 pixels de altura
@@ -264,7 +262,7 @@ function Cartao({
             >
               <IconeWhatsapp className="h-4 w-4 shrink-0 text-zap" />
               {item.botaoRotulo?.trim() || "Pedir pelo WhatsApp"}
-              <span className="sr-only">, {item.titulo}, abre em outra aba</span>
+              <span className="sr-only">, {item.titulo}</span>
             </a>
           ) : null}
 
