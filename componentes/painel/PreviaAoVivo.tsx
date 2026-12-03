@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 
 /**
- * A sua página de verdade, ao lado do formulário, no computador.
+ * A sua página de verdade, ao lado do formulário no computador, e grudada no
+ * alto da tela no celular.
  *
  * **É a resposta ao "formato de painel, aproveitar os espaços" e ao "a
  * minivisualização não traz todas as infos".** O desenho abstrato do
@@ -76,30 +77,152 @@ export function PreviaAoVivo({ chave }: { chave: string }) {
     };
   }, []);
 
+  /*
+   * No celular a prévia gruda no alto da tela, pequena, e é a mesma página do
+   * monitor: cada toque num tema, topo, fonte ou botão aparece ali na hora, sem
+   * rolar até o fim nem abrir outra tela (lei de Doherty: resposta em menos de
+   * meio segundo mantém a pessoa no ritmo).
+   *
+   * Três estados: miniatura (o normal), recolhida (a pessoa pediu espaço, ou
+   * abriu o teclado num campo de texto) e inteira (ocupa a tela toda, com o
+   * botão de fechar no lugar do polegar). É um iframe só nos três estados e no
+   * monitor: trocar de estado é só CSS, e a página dentro dele continua viva.
+   */
+  const [modo, setModo] = useState<"mini" | "recolhida" | "inteira">("mini");
+  const [teclado, setTeclado] = useState(false);
+
+  useEffect(() => {
+    const DIGITA = /^(text|tel|url|email|search|number|password)$/;
+    const digitando = (el: EventTarget | null) =>
+      el instanceof HTMLTextAreaElement ||
+      (el instanceof HTMLInputElement && DIGITA.test(el.type));
+    const entrou = (e: FocusEvent) => {
+      if (digitando(e.target)) setTeclado(true);
+    };
+    const saiu = (e: FocusEvent) => {
+      if (digitando(e.target)) setTeclado(false);
+    };
+    document.addEventListener("focusin", entrou);
+    document.addEventListener("focusout", saiu);
+    return () => {
+      document.removeEventListener("focusin", entrou);
+      document.removeEventListener("focusout", saiu);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (modo !== "inteira") return;
+    const fechar = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setModo("mini");
+    };
+    const antes = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", fechar);
+    return () => {
+      document.body.style.overflow = antes;
+      window.removeEventListener("keydown", fechar);
+    };
+  }, [modo]);
+
+  const recolhida = modo === "recolhida" || (modo === "mini" && teclado);
+  const inteira = modo === "inteira";
+  const src = `/painel/previa?nua=1${rascunho ? `&${rascunho}` : ""}`;
+
   return (
-    <div className="hidden lg:sticky lg:top-8 lg:block">
-      <p className="mb-3 text-sm font-medium text-suave">A sua página agora</p>
+    <div
+      className={
+        inteira
+          ? "fixed inset-0 z-50 flex flex-col bg-fundo lg:sticky lg:inset-auto lg:top-8 lg:z-auto lg:block lg:bg-transparent"
+          : `sticky top-0 z-30 order-first -mx-5 mb-2 flex items-start gap-4 border-b border-borda bg-fundo/95 px-5 py-2.5 backdrop-blur-sm lg:top-8 lg:order-none lg:mx-0 lg:mb-0 lg:block lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none ${recolhida ? "items-center" : ""}`
+      }
+    >
+      <p className="mb-3 hidden text-sm font-medium text-suave lg:block">A sua página agora</p>
+
+      {/* Cabeçalho do celular: o que é, e as duas saídas. */}
+      <div
+        className={
+          inteira
+            ? "flex items-center gap-3 border-b border-borda px-5 py-2 lg:hidden"
+            : recolhida
+              ? "flex flex-1 items-center gap-3 lg:hidden"
+              : "order-last flex flex-1 flex-col items-start pt-1 lg:hidden"
+        }
+      >
+        <p className={`text-sm font-medium text-texto ${inteira || recolhida ? "flex-1" : ""}`}>
+          {inteira ? "A sua página, inteira" : "A sua página agora"}
+        </p>
+        {inteira ? (
+          <button
+            type="button"
+            onClick={() => setModo("mini")}
+            className="inline-flex min-h-11 items-center rounded-full bg-texto px-5 text-sm font-semibold text-fundo"
+          >
+            Voltar a editar
+          </button>
+        ) : (
+          <>
+            {recolhida ? null : (
+              <p className="mt-1 mb-1 text-sm leading-snug text-suave">
+                Muda a cada toque nas opções abaixo.
+              </p>
+            )}
+            <button
+              type="button"
+              onClick={() => setModo("inteira")}
+              className="inline-flex min-h-11 items-center px-1 text-sm font-medium text-destaque underline underline-offset-4"
+            >
+              Ver inteira
+            </button>
+            <button
+              type="button"
+              aria-expanded={!recolhida}
+              onClick={() => {
+                setTeclado(false);
+                setModo(recolhida ? "mini" : "recolhida");
+              }}
+              className="inline-flex min-h-11 items-center px-1 text-sm font-medium text-suave underline underline-offset-4"
+            >
+              {recolhida ? "Mostrar" : "Esconder"}
+            </button>
+          </>
+        )}
+      </div>
+
       {/*
-        A moldura de celular. A largura de 320 é a de um celular pequeno, que é
-        onde a maioria abre a página, e cabe na coluna da direita sem apertar o
-        formulário. O `overflow-hidden` mais o raio recortam o iframe no formato
-        do aparelho.
+        A moldura. No monitor é o aparelho de 300 por 600, com bisel escuro e
+        sombra funda. No celular, miniatura: a página monta numa janela de
+        390 por 560 (o tamanho de um celular comum, então o desenho é o de
+        celular) e encolhe para 38%, o bastante para ver cor, topo, fonte e
+        botões sem tomar a tela da edição. Inteira, ocupa o resto da tela.
       */}
-      {/*
-        A moldura de celular, refinada para padrão Apple: bisel fino e escuro em
-        vez da borda grossa, cantos bem arredondados, e uma sombra funda e sem
-        cor que faz o aparelho pousar na tela. O `p-[3px]` é o bisel; o miolo é
-        recortado no formato do aparelho pelo raio de dentro.
-      */}
-      <div className="mx-auto w-[300px] max-w-full rounded-[2.6rem] bg-neutral-900 p-[3px] shadow-[0_24px_60px_-18px_rgba(0,0,0,0.4)]">
+      <div
+        className={
+          inteira
+            ? "min-h-0 flex-1 lg:mx-auto lg:w-[300px] lg:max-w-full lg:flex-none lg:rounded-[2.6rem] lg:bg-neutral-900 lg:p-[3px] lg:shadow-[0_24px_60px_-18px_rgba(0,0,0,0.4)]"
+            : `${recolhida ? "hidden lg:block" : ""} h-[213px] shrink-0 w-[148px] overflow-hidden rounded-[1.1rem] bg-neutral-900 p-[2px] shadow-[0_12px_30px_-14px_rgba(0,0,0,0.45)] lg:mx-auto lg:h-auto lg:w-[300px] lg:max-w-full lg:rounded-[2.6rem] lg:p-[3px] lg:shadow-[0_24px_60px_-18px_rgba(0,0,0,0.4)]`
+        }
+      >
         <iframe
           key={chave}
-          src={`/painel/previa?nua=1${rascunho ? `&${rascunho}` : ""}`}
+          src={src}
           title="Prévia da sua página"
-          loading="lazy"
-          className="h-[600px] w-full rounded-[2.4rem] border-0 bg-fundo"
+          className={
+            inteira
+              ? "h-full w-full border-0 bg-fundo lg:h-[600px] lg:rounded-[2.4rem]"
+              : "pointer-events-none h-[555px] w-[384px] origin-top-left scale-[0.38] rounded-[2.6rem] border-0 bg-fundo lg:pointer-events-auto lg:h-[600px] lg:w-full lg:scale-100 lg:rounded-[2.4rem]"
+          }
         />
       </div>
+
+      {/* Na miniatura o iframe não recebe toque: tocar nela abre inteira. */}
+      {!inteira && !recolhida ? (
+        <button
+          type="button"
+          onClick={() => setModo("inteira")}
+          aria-label="Ver a página inteira"
+          className="absolute top-2.5 left-5 h-[213px] w-[148px] rounded-[1.1rem] lg:hidden"
+        />
+      ) : null}
     </div>
   );
 }

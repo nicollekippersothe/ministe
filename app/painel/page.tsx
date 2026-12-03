@@ -360,9 +360,9 @@ export default async function Painel({
           desta parte, do mesmo jeito que as outras linhas mostram o delas.
         */}
         <Linha
-          rotulo="Letras"
+          rotulo="Fonte"
           valor={combinacao(negocio.fonte).nome}
-          convite="Escolher a letra da página"
+          convite="Escolher a fonte da página"
           href="/painel/aparencia"
         />
       </ul>

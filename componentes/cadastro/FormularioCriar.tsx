@@ -228,7 +228,7 @@ export function FormularioCriar({
     const jaRespondido =
       campo('input[name="nome"]') !== "" ||
       campo('input[name="slug"]') !== "" ||
-      document.querySelector('input[name="categoria"]:checked') !== null;
+      campo('input[name="categoria_livre"]') !== "";
     if (jaRespondido) return;
 
     const guardado = lerGuardado();
@@ -319,7 +319,7 @@ export function FormularioCriar({
 
   return (
     <Moldura
-      titulo="Sua página em duas perguntas"
+      titulo="Sua página começa pelo nome"
       voltar={{ href: "/" }}
       entrar={!jaEntrou}
       lado={
@@ -332,7 +332,7 @@ export function FormularioCriar({
       }
     >
       {/* Enviou, a resposta guardada perdeu a função: a página passa a existir. */}
-      <form action={acao} onSubmit={esquecer} className="flex flex-col gap-10">
+      <form action={acao} onSubmit={esquecer} className="flex flex-col gap-9">
         {erroGeral ? (
           <div
             id="aviso-cadastro"

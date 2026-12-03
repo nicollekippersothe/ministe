@@ -255,7 +255,7 @@ function CoresDoBotao({ negocio }: { negocio: Negocio }) {
       />
       <SeletorDeCor
         name="cor-botaoTexto"
-        nome="Cor da letra do botão"
+        nome="Cor do texto do botão"
         inicial={cores.botaoTexto}
         padrao={letraSobre(fundo)}
         desligado={!pode}

@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { categoriaPorId } from "@/lib/categorias";
+import { categoriaPorId, categoriaPorNome, mesmoNome } from "@/lib/categorias";
 import { ContaProvisoriaFalhou, criar, enderecoLivre } from "@/lib/dados";
 import { motivoDaRecusa, type RecusaDados } from "@/lib/dados/erros";
 import { conferirFormato, normalizar } from "@/lib/slug";
@@ -43,7 +43,9 @@ export async function criarPagina(formData: FormData) {
   const nome = String(formData.get("nome") ?? "")
     .trim()
     .slice(0, NOME_MAXIMO);
-  const slug = normalizar(String(formData.get("slug") ?? ""));
+  // Link em branco sai do nome, igual ao que o navegador mostra ao vivo. É o
+  // caminho de quem deixou o "Trocar o link" fechado com o JavaScript desligado.
+  const slug = normalizar(String(formData.get("slug") ?? "").trim() || nome);
 
   /*
    * A categoria vale se estiver na lista. "Outro", valor inventado e campo
@@ -52,12 +54,21 @@ export async function criarPagina(formData: FormData) {
    * exige, e o que impede uma categoria inventada de virar @type no JSON-LD.
    */
   const marcada = String(formData.get("categoria") ?? "");
-  const escolhida = categoriaPorId(marcada);
   const livre = String(formData.get("categoria_livre") ?? "")
     .trim()
     .slice(0, LIVRE_MAXIMO);
-  // O ramo escrito à mão vale sozinho ou junto da escolha na lista.
-  const categoriaLivre = livre.length >= LIVRE_MINIMO ? livre : null;
+  /*
+   * A pergunta do ramo é um campo só: escrever e, se quiser, tocar numa
+   * sugestão da lista. Escrito igual ao nome de um ramo conhecido, o texto
+   * vira a escolha, que é o que acontece com o JavaScript desligado ou com
+   * quem digita "Lanchonete" inteiro sem tocar na sugestão.
+   */
+  const escolhida = categoriaPorId(marcada) ?? categoriaPorNome(livre);
+  // Texto igual ao nome do ramo escolhido é a própria escolha, e não um ramo
+  // escrito à mão.
+  const repete = escolhida !== null && mesmoNome(escolhida.nome, livre);
+  const categoriaLivre =
+    livre.length >= LIVRE_MINIMO && !repete ? livre : null;
 
   /*
    * A volta leva de novo tudo o que a pessoa já respondeu.

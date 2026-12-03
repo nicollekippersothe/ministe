@@ -131,7 +131,7 @@ export function SeletorDeFonte({
           {o.nome}
           {ativa ? (
             <span className="rounded-full bg-aberto-fundo px-2 py-0.5 tracking-normal text-aberto-texto normal-case">
-              sua letra
+              sua fonte
             </span>
           ) : null}
           {!liberada(o) ? (
@@ -158,7 +158,7 @@ export function SeletorDeFonte({
         aria-expanded={aberto}
         aria-controls={`${id}-lista`}
         aria-activedescendant={aberto ? `${id}-${ordem[foco]?.chave}` : undefined}
-        aria-label={`Letra da página: ${selecionada.nome}`}
+        aria-label={`Fonte da página: ${selecionada.nome}`}
         onClick={() => setAberto((a) => !a)}
         onKeyDown={aoTeclar}
         data-fonte={selecionada.chave}
@@ -185,7 +185,7 @@ export function SeletorDeFonte({
         ref={lista}
         id={`${id}-lista`}
         role="listbox"
-        aria-label="Letras da página"
+        aria-label="Fontes da página"
         hidden={!aberto}
         className="absolute z-30 mt-2 max-h-[22rem] w-full overflow-y-auto rounded-2xl border border-borda bg-superficie p-2 shadow-[0_16px_40px_-16px_rgba(0,0,0,0.3)]"
       >
@@ -194,7 +194,7 @@ export function SeletorDeFonte({
         </li>
         {gratis.map(opcao)}
         <li role="presentation" className="px-3 pt-3 pb-1 text-xs font-semibold tracking-[0.1em] text-suave uppercase">
-          Plano pago ({pagas.length} letras)
+          Plano pago ({pagas.length} fontes)
         </li>
         {pagas.map(opcao)}
       </ul>

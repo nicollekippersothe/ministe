@@ -734,8 +734,8 @@ function Assinado({
         <div className="mt-2 flex flex-col gap-2">
           <Atalho
             href="/painel/aparencia"
-            titulo="Letras da página"
-            dica="Cinco combinações, com o nome do seu negócio em cada uma."
+            titulo="Fontes da página"
+            dica="Trinta e cinco fontes, com o nome do seu negócio escrito em cada uma."
           />
           <Atalho
             href="/painel/numeros"

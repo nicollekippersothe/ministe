@@ -205,6 +205,17 @@ export function CampoEndereco({
    */
   const talvezSeja = estado === "ocupado" && motivo === MOTIVOS.ocupado;
 
+  /*
+   * O campo de trocar abre sozinho quando há o que corrigir: a recusa do
+   * servidor, uma escolha anterior, ou o link derivado que já é de alguém.
+   */
+  const [aberto, setAberto] = useState(inicial !== "" || recusa !== null);
+  const campo = useRef<HTMLInputElement>(null);
+  const pediu = useRef(false);
+  useEffect(() => {
+    if (estado === "ocupado") setAberto(true);
+  }, [estado]);
+
   const borda =
     estado === "livre"
       ? "border-aberto-texto"
@@ -213,80 +224,30 @@ export function CampoEndereco({
         : "border-contorno focus-within:border-texto";
 
   return (
-    <div className="mt-5">
+    <div className="mt-3">
       {/*
-        Rótulo de linha, e nunca mais um enunciado numerado. O peso desta
-        resposta caiu junto com o trabalho que ela dá: ela já vem respondida, e
-        o que sobra é conferir e, se a pessoa quiser, trocar.
+        O link já vem pronto do nome, então a primeira coisa à vista é ele
+        mesmo, numa linha, e o campo de trocar fica guardado num `details`.
+
+        Antes eram dois campos de mesmo peso, um embaixo do outro, e o segundo
+        parecia mais uma pergunta obrigatória. Quem só quer a página com o
+        próprio nome lia, conferia e seguia; quem quer outro link toca em
+        "Trocar o link". O `details` funciona sem JavaScript, e o campo dentro
+        dele, fechado, continua indo no envio.
       */}
-      <label
-        htmlFor={id}
-        className="block text-[0.95rem] font-medium text-suave"
-      >
-        O link da sua página
-      </label>
-
-      <input
-        id={id}
-        name="slug"
-        value={valor}
-        onChange={(e) => {
-          setProprio(true);
-          setDigitado(e.target.value);
-          recusado.current = null;
-        }}
-        aria-describedby={`${id}-estado`}
-        aria-invalid={estado === "ocupado"}
-        autoCapitalize="none"
-        autoCorrect="off"
-        spellCheck={false}
-        required
-        /*
-         * Voltando de um envio recusado, o cursor já nasce aqui. Sem isso a
-         * pessoa caía no topo da página e o motivo ficava 1129px abaixo, fora
-         * da tela do celular: ela via o formulário preenchido e nenhuma pista
-         * do que aconteceu. O foco traz a linha para a tela e deixa o campo
-         * pronto para ser corrigido. Vale sem JavaScript também, porque o
-         * atributo sai escrito no HTML.
-         */
-        autoFocus={recusa !== null}
-        /*
-         * O exemplo de dentro da caixa é o que a pessoa digita, e o da linha
-         * de baixo é o que ela recebe: "camila reis" com espaço e minúscula
-         * virando entrais.app/camila-reis. Escrever os dois iguais apagaria
-         * justamente a demonstração de um virando o outro.
-         */
-        placeholder="camila reis"
-        /*
-         * Duas classes que valem por uma decisão cada.
-         *
-         * A cor de exemplo agora vem de `CLASSE_CAMPO`
-         * (placeholder:text-suave), a mesma do campo do painel. Sem uma cor
-         * escrita o navegador escolhe a própria, mais escura, e o exemplo
-         * passava por valor já digitado: o campo parecia preenchido e a pessoa
-         * seguia em frente.
-         *
-         * scroll-mb deixa a barra do botão fora do caminho quando o navegador
-         * traz o campo focado para a tela. Aqui a folga é maior que a do campo
-         * de nome porque abaixo do campo ainda vêm duas linhas que precisam ser
-         * lidas: o link conferido e, quando ele já é de alguém, a porta de
-         * entrar. Com os 96px de antes elas nasciam debaixo da barra.
-         */
-        className={`${CLASSE_CAMPO} mt-2 scroll-mb-56 outline-none ${borda}`}
-      />
-
       <p
         id={`${id}-estado`}
         aria-live="polite"
-        className="mt-2.5 flex min-h-6 flex-wrap items-center gap-x-2 text-sm"
+        className="flex min-h-6 flex-wrap items-center gap-x-2 text-sm"
       >
         {slug === "" ? (
           <span className="text-suave">
-            exemplo:{" "}
+            O link nasce do nome, assim:{" "}
             <span className="font-medium">{DOMINIO_PUBLICO}/camila-reis</span>
           </span>
         ) : (
           <>
+            <span className="text-suave">Seu link:</span>
             <span className="font-medium break-all text-texto">
               {DOMINIO_PUBLICO}/{slug}
             </span>
@@ -350,6 +311,56 @@ export function CampoEndereco({
           </Link>
         </p>
       ) : null}
+
+      <details
+        open={aberto}
+        onToggle={(e) => {
+          const abriu = e.currentTarget.open;
+          setAberto(abriu);
+          // Foco só quando foi a pessoa que abriu, e na hora. Abrir sozinho
+          // (link ocupado) no meio da digitação do nome roubaria o teclado.
+          if (abriu && pediu.current) campo.current?.focus();
+          pediu.current = false;
+        }}
+      >
+        <summary
+          onClick={() => {
+            pediu.current = true;
+          }}
+          className="inline-flex min-h-11 cursor-pointer items-center text-sm font-medium text-destaque underline underline-offset-4">
+          {aberto ? "Fechar" : "Trocar o link"}
+        </summary>
+        <label htmlFor={id} className="mt-1 block text-[0.95rem] font-medium text-suave">
+          O link da sua página
+        </label>
+        <input
+          ref={campo}
+          id={id}
+          name="slug"
+          value={valor}
+          onChange={(e) => {
+            setProprio(true);
+            setDigitado(e.target.value);
+            recusado.current = null;
+          }}
+          aria-describedby={`${id}-estado`}
+          aria-invalid={estado === "ocupado"}
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          /*
+           * Voltando de um envio recusado, o cursor já nasce aqui, e o
+           * `details` abre junto (ver `aberto`). Vale sem JavaScript também,
+           * porque o atributo sai escrito no HTML.
+           *
+           * O campo deixou de ser `required`: vazio, o servidor tira o link
+           * do nome, do mesmo jeito que o navegador faz ao vivo.
+           */
+          autoFocus={recusa !== null}
+          placeholder="camila reis"
+          className={`${CLASSE_CAMPO} mt-2 scroll-mb-56 outline-none ${borda}`}
+        />
+      </details>
     </div>
   );
 }
