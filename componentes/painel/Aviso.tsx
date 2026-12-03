@@ -25,7 +25,7 @@ export const MENSAGENS: Record<string, string> = {
   cor_formato: "Escreva a cor com # e seis letras ou números, por exemplo #8f4451.",
   cor_texto: "A cor do texto fica apagada sobre o fundo do cartão. Escolha uma mais forte para a leitura ficar confortável.",
   cor_destaque: "A cor de destaque fica apagada sobre o fundo do cartão. Escolha uma mais forte.",
-  cor_botaoTexto: "A letra do botão fica apagada sobre a cor do botão. Escolha uma mais forte, ou volte à cor do tema para a página escolher.",
+  cor_botaoTexto: "O texto do botão fica apagado sobre a cor do botão. Escolha uma mais forte, ou volte à cor do tema para a página escolher.",
   cor_links: "A cor dos links fica apagada sobre o fundo do cartão. Escolha uma mais forte.",
 };
 

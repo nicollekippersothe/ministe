@@ -89,7 +89,7 @@ const NA_PAGINA = [
   { o: "Links", gratuito: "8", pago: "30" },
   { o: "Horários da semana", gratuito: "Só no Completo", pago: "Até 4 turnos por dia" },
   { o: "Cores e formato do topo", gratuito: "Visual do tema", pago: "Todas as cores e 4 formatos" },
-  { o: "Letra da página", gratuito: "A padrão", pago: "Cinco combinações" },
+  { o: "Fonte da página", gratuito: "5 fontes", pago: "35 fontes" },
   {
     o: `Assinatura do ${NOME_PRODUTO} no rodapé`,
     gratuito: "Fica",
@@ -202,13 +202,13 @@ export default async function Precos() {
           <div className="mt-12 grid gap-12 lg:grid-cols-[19rem_19rem_minmax(0,1fr)] lg:gap-10 xl:gap-14">
             <Lado
               rotulo={`No ${NOME_DO_PLANO.gratuito}`}
-              legenda={`A letra padrão, e a assinatura do ${NOME_PRODUTO} no pé da página. É ela que faz uma página trazer a próxima.`}
+              legenda={`A fonte padrão, e a assinatura do ${NOME_PRODUTO} no pé da página. É ela que faz uma página trazer a próxima.`}
               negocio={gratuito}
               prioridade
             />
             <Lado
               rotulo={`No ${NOME_DO_PLANO.pago}`}
-              legenda="A letra escolhida no painel, e o rodapé falando só do negócio."
+              legenda="A fonte escolhida no painel, e o rodapé falando só do negócio."
               negocio={pago}
             />
 
@@ -220,8 +220,8 @@ export default async function Precos() {
               <dl className="mt-6">
                 {[
                   {
-                    t: "A letra",
-                    d: "Cinco letras para todo mundo, e mais trinta no plano pago. A escolhida vale na próxima vez que alguém abrir a página.",
+                    t: "A fonte",
+                    d: "Cinco fontes para todo mundo, e mais trinta no plano pago. A escolhida vale na próxima vez que alguém abrir a página.",
                   },
                   {
                     t: "O rodapé",

@@ -1,6 +1,6 @@
 import { TelaComPrevia } from "@/componentes/painel/TelaComPrevia";
 import Link from "next/link";
-import { salvarAparencia, salvarVisual } from "../acoes";
+import { salvarVisual } from "../acoes";
 import { EditorDeCores } from "@/componentes/painel/EditorDeCores";
 import { BASE_DO_TEMA, BOTOES, lerVisual, TEMAS, TOPOS, VISUAL_PADRAO } from "@/lib/visual";
 import { podePersonalizar } from "@/lib/plano";
@@ -55,28 +55,9 @@ export default async function Aparencia({
         Aparência da página
       </h1>
       <p className="mt-2 max-w-prose text-sm leading-relaxed text-suave">
-        Tema pronto, formato do topo, botões e letras valem para todo mundo. As
-        cores escolhidas uma a uma são do plano pago. A prévia ao lado mostra a
-        sua página enquanto você escolhe.
+        Cada toque aparece na hora na prévia. Quando gostar, toque em Salvar.
       </p>
 
-      {!podeVisual ? (
-        <p className="mt-4 rounded-xl border border-borda bg-superficie px-4 py-3.5 text-sm leading-relaxed text-suave">
-          <strong className="font-semibold text-texto">
-            A cor da página segue o tema.
-          </strong>{" "}
-          Escolher as cores faz parte do plano pago, a partir de{" "}
-          {preco(PLANOS.mensal.valorCentavos)} por mês. O seletor abaixo mostra
-          o que abre com a assinatura.{" "}
-          <Link
-            href="/painel/plano"
-            className="font-medium text-destaque underline-offset-4 hover:underline"
-          >
-            Ver os planos
-          </Link>
-          .
-        </p>
-      ) : null}
 
       <Aviso salvo={params.salvo === "1"} erro={params.erro} />
 
@@ -86,28 +67,25 @@ export default async function Aparencia({
             Tema pronto
           </legend>
           <p className="text-sm text-suave">
-            Um conjunto de cores já combinadas, para a página ficar bonita em um
-            toque. Vale para todo mundo.
+            Cores já combinadas, em um toque.
           </p>
-          <div className="mt-1 grid gap-2 sm:grid-cols-2">
+          <div className="mt-1 grid grid-cols-2 gap-2">
             {TEMAS.map((t) => {
               const cores = BASE_DO_TEMA[t.valor];
               return (
                 <label
                   key={t.valor}
-                  className={`flex cursor-pointer gap-3 rounded-2xl border bg-superficie p-4 ${
-                    negocio.tema === t.valor ? "border-destaque" : "border-borda"
-                  }`}
+                  className="flex min-h-14 cursor-pointer gap-2.5 rounded-2xl border border-borda bg-superficie p-3 has-checked:border-destaque sm:gap-3 sm:p-4"
                 >
                   <input
                     type="radio"
                     name="tema"
                     value={t.valor}
                     defaultChecked={negocio.tema === t.valor}
-                    className="mt-1 h-5 w-5 shrink-0 accent-[var(--c-destaque)]"
+                    className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--c-destaque)]"
                   />
                   <span className="min-w-0">
-                    <span className="flex items-center gap-2">
+                    <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <span className="font-medium text-texto">{t.nome}</span>
                       <span aria-hidden className="flex">
                         {[cores.fundo, cores.cartao, cores.texto, cores.destaque].map((c, i) => (
@@ -119,7 +97,8 @@ export default async function Aparencia({
                         ))}
                       </span>
                     </span>
-                    <span className="mt-0.5 block text-sm leading-snug text-suave">
+                    {/* No celular a prévia mostra o efeito; a frase fica para o leitor de tela. */}
+                    <span className="sr-only sm:not-sr-only sm:mt-0.5 sm:block sm:text-sm sm:leading-snug sm:text-suave">
                       {t.descricao}
                     </span>
                   </span>
@@ -134,26 +113,24 @@ export default async function Aparencia({
             Formato do topo
           </legend>
           <p className="text-sm text-suave">
-            Com foto redonda ou em arco, o topo mostra a sua logo. Quem só enviou
-            a capa vê a capa ali.
+            Com foto redonda ou em arco, o topo mostra a sua logo.
           </p>
-          <div className="mt-1 grid gap-2 sm:grid-cols-2">
+          <div className="mt-1 grid grid-cols-2 gap-2">
             {TOPOS.map((t) => (
               <label
                 key={t.valor}
-                className={`flex cursor-pointer gap-3 rounded-2xl border bg-superficie p-4 ${
-                  visual.topo === t.valor ? "border-destaque" : "border-borda"}`}
+                className="flex min-h-14 cursor-pointer gap-2.5 rounded-2xl border border-borda bg-superficie p-3 has-checked:border-destaque sm:gap-3 sm:p-4"
               >
                 <input
                   type="radio"
                   name="topo"
                   value={t.valor}
                   defaultChecked={visual.topo === t.valor}
-                  className="mt-1 h-5 w-5 shrink-0 accent-[var(--c-destaque)]"
+                  className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--c-destaque)]"
                 />
                 <span>
-                  <span className="block font-medium text-texto">{t.nome}</span>
-                  <span className="mt-0.5 block text-sm leading-snug text-suave">
+                  <span className="block leading-snug font-medium text-texto">{t.nome}</span>
+                  <span className="sr-only sm:not-sr-only sm:mt-0.5 sm:block sm:text-sm sm:leading-snug sm:text-suave">
                     {t.descricao}
                   </span>
                 </span>
@@ -162,22 +139,38 @@ export default async function Aparencia({
           </div>
         </fieldset>
 
-        <fieldset disabled={!podeVisual} className="flex flex-col gap-3">
+        <fieldset className="flex flex-col gap-3">
           <legend className="text-lg font-semibold tracking-tight text-texto">
-            Cores
+            Fonte
           </legend>
           <p className="text-sm text-suave">
-            Toque na amostra para escolher. A página confere a leitura: cor
-            apagada sobre o cartão volta para a do tema. A cor do botão fica em
-            Links e botões, junto do botão.
+            Cada opção aparece escrita com o seu nome. São {LISTA_GRATIS.length}{" "}
+            para todo mundo e mais {LISTA_PAGAS.length} no plano pago.
+            {!pode ? (
+              <>
+                {" "}
+                <Link
+                  href="/painel/plano"
+                  className="font-medium text-destaque underline-offset-4 hover:underline"
+                >
+                  Ver os planos
+                </Link>
+                .
+              </>
+            ) : null}
           </p>
-          <div className="mt-2">
-            <EditorDeCores
-              inicial={visual.cores}
-              base={baseDoTema}
-              desligado={!podeVisual}
-            />
-          </div>
+          <SeletorDeFonte
+            opcoes={[...LISTA_GRATIS, ...LISTA_PAGAS].map((c) => ({
+              chave: c.chave,
+              nome: c.nome,
+              descricao: c.descricao,
+              gratis: c.gratis,
+              classe: c.classe,
+            }))}
+            atual={atual}
+            nomeDoNegocio={negocio.nome}
+            podePagas={pode}
+          />
         </fieldset>
 
         <fieldset className="flex flex-col gap-3">
@@ -188,8 +181,7 @@ export default async function Aparencia({
             {BOTOES.map((b) => (
               <label
                 key={b.valor}
-                className={`inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-full border bg-superficie px-4 ${
-                  visual.botoes === b.valor ? "border-destaque" : "border-borda"}`}
+                className="inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-full border border-borda bg-superficie px-4 has-checked:border-destaque"
               >
                 <input
                   type="radio"
@@ -201,6 +193,39 @@ export default async function Aparencia({
                 <span className="text-texto">{b.nome}</span>
               </label>
             ))}
+          </div>
+        </fieldset>
+
+        <fieldset disabled={!podeVisual} className="flex flex-col gap-3">
+          <legend className="text-lg font-semibold tracking-tight text-texto">
+            Cores
+          </legend>
+          <p className="text-sm text-suave">
+            Toque na amostra para escolher. Cor apagada sobre o cartão volta
+            para a do tema. A cor do botão fica em Links e botões.
+          </p>
+          {!podeVisual ? (
+            <p className="rounded-xl border border-borda bg-superficie px-4 py-3.5 text-sm leading-relaxed text-suave">
+              <strong className="font-semibold text-texto">
+                A cor da página segue o tema.
+              </strong>{" "}
+              Escolher cor por cor faz parte do plano pago, a partir de{" "}
+              {preco(PLANOS.mensal.valorCentavos)} por mês.{" "}
+              <Link
+                href="/painel/plano"
+                className="font-medium text-destaque underline-offset-4 hover:underline"
+              >
+                Ver os planos
+              </Link>
+              .
+            </p>
+          ) : null}
+          <div className="mt-2">
+            <EditorDeCores
+              inicial={visual.cores}
+              base={baseDoTema}
+              desligado={!podeVisual}
+            />
           </div>
         </fieldset>
 
@@ -220,52 +245,6 @@ export default async function Aparencia({
         </BarraSalvar>
       </form>
 
-      <h2 className="mt-12 text-lg font-semibold tracking-tight text-texto">
-        Letras da sua página
-      </h2>
-      <p className="mt-2 max-w-prose text-sm leading-relaxed text-suave">
-        Abra a lista para ver cada letra escrita com o nome do seu negócio. Quem
-        visita a página carrega só a letra escolhida.
-      </p>
-      <p className="mt-2 max-w-prose text-sm leading-relaxed text-suave">
-        São {LISTA_GRATIS.length} letras para todo mundo e mais{" "}
-        {LISTA_PAGAS.length} no plano pago.
-        {!pode ? (
-          <>
-            {" "}
-            <Link
-              href="/painel/plano"
-              className="font-medium text-destaque underline-offset-4 hover:underline"
-            >
-              Ver os planos
-            </Link>
-            .
-          </>
-        ) : null}
-      </p>
-
-      <form action={salvarAparencia} className="mt-6">
-        <fieldset className="flex flex-col gap-3">
-          <legend className="sr-only">Escolha a letra da página</legend>
-
-          <SeletorDeFonte
-            opcoes={[...LISTA_GRATIS, ...LISTA_PAGAS].map((c) => ({
-              chave: c.chave,
-              nome: c.nome,
-              descricao: c.descricao,
-              gratis: c.gratis,
-              classe: c.classe,
-            }))}
-            atual={atual}
-            nomeDoNegocio={negocio.nome}
-            podePagas={pode}
-          />
-        </fieldset>
-
-        <BarraSalvar>
-          <Botao type="submit">Salvar</Botao>
-        </BarraSalvar>
-      </form>
       </main>
     </TelaComPrevia>
   );

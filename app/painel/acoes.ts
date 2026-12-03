@@ -191,20 +191,6 @@ export async function copiarSegundaParaSemana(formData: FormData) {
   redirect("/painel/horarios?copiado=1");
 }
 
-export async function salvarAparencia(formData: FormData) {
-  const negocio = await doDono();
-
-  // Cinco letras valem em todos os planos, e as outras trinta são do plano
-  // pago. O servidor decide isso, e a tela só espelha: uma chave fora do plano
-  // volta como a letra que já estava valendo.
-  const escolha = texto(formData, "fonte");
-  const fonte = escolha
-    ? chaveEfetiva(negocio.plano, combinacao(escolha).chave)
-    : negocio.fonte;
-  await guardar({ ...negocio, fonte }, "/painel/aparencia");
-  redirect("/painel/aparencia?salvo=1");
-}
-
 /**
  * Grava formato do topo, desenho dos botões e as quatro cores da página.
  *
@@ -251,10 +237,18 @@ export async function salvarVisual(formData: FormData) {
   const junto = juntarCores(base, formData, "aparencia");
   if ("erro" in junto) redirect(`${tela}?erro=${junto.erro}`);
 
+  // A fonte mora no mesmo formulário desde que a tela virou um Salvar só.
+  // Fora do plano, a escolha volta como a fonte que já valia.
+  const escolhaDeFonte = texto(formData, "fonte");
+  const fonte = escolhaDeFonte
+    ? chaveEfetiva(negocio.plano, combinacao(escolhaDeFonte).chave)
+    : negocio.fonte;
+
   await guardar(
     {
       ...negocio,
       tema,
+      fonte,
       visual: { ...junto.visual, topo: formato.topo, botoes: formato.botoes },
     },
     tela,

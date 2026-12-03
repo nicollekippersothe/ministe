@@ -186,7 +186,7 @@ const CORPO = `<svg width="0" height="0" style="position:absolute" aria-hidden="
           <li>Catálogo com até ${ITENS_NO_CATALOGO.pago} itens, com foto e preço</li>
           <li>Horários da semana, com o selo de aberto agora</li>
           <li>Cores, formato do topo e botões do seu jeito</li>
-          <li>A letra da sua marca, entre 5 combinações</li>
+          <li>A fonte da sua marca, entre 35 opções</li>
           <li>Os números dia a dia, com a origem de cada visita</li>
         </ul>
       </div>

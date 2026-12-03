@@ -49,7 +49,7 @@ const DO_COMPLETO = [
     sua cara
   </>,
   <>
-    <b className="font-semibold text-texto">Letra própria</b>, entre cinco combinações
+    <b className="font-semibold text-texto">Fonte própria</b>, entre 35 opções
   </>,
   <>
     <b className="font-semibold text-texto">Números completos</b>: de onde vêm as visitas, dia a
