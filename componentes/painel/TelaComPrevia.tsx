@@ -16,15 +16,18 @@ import { PreviaAoVivo } from "./PreviaAoVivo";
  */
 export function TelaComPrevia({
   chave,
+  grande = false,
   children,
 }: {
   chave: string;
+  /** Prévia maior no celular, para telas de uma pergunta por vez. */
+  grande?: boolean;
   children: ReactNode;
 }) {
   return (
     <div className="flex flex-col lg:grid lg:grid-cols-[minmax(0,36rem)_auto] lg:items-start lg:gap-10">
       <div className="lg:min-w-0">{children}</div>
-      <PreviaAoVivo chave={chave} />
+      <PreviaAoVivo chave={chave} grande={grande} />
     </div>
   );
 }

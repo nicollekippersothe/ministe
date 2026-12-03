@@ -27,7 +27,14 @@ import { useEffect, useState } from "react";
  * atualizada. Não é ao vivo a cada tecla, é ao vivo a cada Salvar, que é o
  * momento em que o dado de verdade muda.
  */
-export function PreviaAoVivo({ chave }: { chave: string }) {
+export function PreviaAoVivo({
+  chave,
+  grande = false,
+}: {
+  chave: string;
+  /** Miniatura maior no celular (180 por 300 em vez de 148 por 213). */
+  grande?: boolean;
+}) {
   /*
    * Escolher o formato do topo, o desenho dos botões, a letra ou uma cor atualiza a
    * prévia na hora, antes do Salvar. A tela de Aparência tem esses campos, e
@@ -91,6 +98,21 @@ export function PreviaAoVivo({ chave }: { chave: string }) {
   const [modo, setModo] = useState<"mini" | "recolhida" | "inteira">("mini");
   const [teclado, setTeclado] = useState(false);
 
+  /*
+   * Em tela de uma pergunta por vez (componentes/painel/Passos.tsx), o nome
+   * da pergunta mora ao lado da miniatura, onde o olho já está. O passo chega
+   * por evento, do mesmo jeito que as escolhas chegam.
+   */
+  const [passo, setPasso] = useState<{ atual: number; total: number; titulo: string } | null>(null);
+  useEffect(() => {
+    const ouvir = (e: Event) =>
+      setPasso((e as CustomEvent<{ atual: number; total: number; titulo: string }>).detail);
+    const ja = (window as unknown as { passoDoPainel?: { atual: number; total: number; titulo: string } }).passoDoPainel;
+    if (ja) setPasso(ja);
+    window.addEventListener("passo-do-painel", ouvir);
+    return () => window.removeEventListener("passo-do-painel", ouvir);
+  }, []);
+
   useEffect(() => {
     const DIGITA = /^(text|tel|url|email|search|number|password)$/;
     const digitando = (el: EventTarget | null) =>
@@ -148,9 +170,23 @@ export function PreviaAoVivo({ chave }: { chave: string }) {
               : "order-last flex flex-1 flex-col items-start pt-1 lg:hidden"
         }
       >
-        <p className={`text-sm font-medium text-texto ${inteira || recolhida ? "flex-1" : ""}`}>
-          {inteira ? "A sua página, inteira" : "A sua página agora"}
-        </p>
+        {passo && !inteira && !recolhida ? (
+          <>
+            <p className="text-sm font-medium text-suave">
+              Passo {passo.atual} de {passo.total}
+            </p>
+            <h2 className="mt-1 text-2xl leading-tight font-semibold tracking-tight text-texto">
+              {passo.titulo}
+            </h2>
+            <p className="mt-2 mb-1 text-sm leading-snug text-suave">
+              Toque numa opção e veja aqui do lado.
+            </p>
+          </>
+        ) : (
+          <p className={`text-sm font-medium text-texto ${inteira || recolhida ? "flex-1" : ""}`}>
+            {inteira ? "A sua página, inteira" : "A sua página agora"}
+          </p>
+        )}
         {inteira ? (
           <button
             type="button"
@@ -161,7 +197,7 @@ export function PreviaAoVivo({ chave }: { chave: string }) {
           </button>
         ) : (
           <>
-            {recolhida ? null : (
+            {recolhida || passo ? null : (
               <p className="mt-1 mb-1 text-sm leading-snug text-suave">
                 Muda a cada toque nas opções abaixo.
               </p>
@@ -173,7 +209,7 @@ export function PreviaAoVivo({ chave }: { chave: string }) {
             >
               Ver inteira
             </button>
-            <button
+            {passo && !recolhida ? null : <button
               type="button"
               aria-expanded={!recolhida}
               onClick={() => {
@@ -183,7 +219,7 @@ export function PreviaAoVivo({ chave }: { chave: string }) {
               className="inline-flex min-h-11 items-center px-1 text-sm font-medium text-suave underline underline-offset-4"
             >
               {recolhida ? "Mostrar" : "Esconder"}
-            </button>
+            </button>}
           </>
         )}
       </div>
@@ -199,7 +235,7 @@ export function PreviaAoVivo({ chave }: { chave: string }) {
         className={
           inteira
             ? "min-h-0 flex-1 lg:mx-auto lg:w-[300px] lg:max-w-full lg:flex-none lg:rounded-[2.6rem] lg:bg-neutral-900 lg:p-[3px] lg:shadow-[0_24px_60px_-18px_rgba(0,0,0,0.4)]"
-            : `${recolhida ? "hidden lg:block" : ""} h-[213px] shrink-0 w-[148px] overflow-hidden rounded-[1.1rem] bg-neutral-900 p-[2px] shadow-[0_12px_30px_-14px_rgba(0,0,0,0.45)] lg:mx-auto lg:h-auto lg:w-[300px] lg:max-w-full lg:rounded-[2.6rem] lg:p-[3px] lg:shadow-[0_24px_60px_-18px_rgba(0,0,0,0.4)]`
+            : `${recolhida ? "hidden lg:block" : ""} ${grande ? "h-[260px] w-[158px]" : "h-[213px] w-[148px]"} shrink-0 overflow-hidden rounded-[1.1rem] bg-neutral-900 p-[2px] shadow-[0_12px_30px_-14px_rgba(0,0,0,0.45)] lg:mx-auto lg:h-auto lg:w-[300px] lg:max-w-full lg:rounded-[2.6rem] lg:p-[3px] lg:shadow-[0_24px_60px_-18px_rgba(0,0,0,0.4)]`
         }
       >
         <iframe
@@ -209,7 +245,7 @@ export function PreviaAoVivo({ chave }: { chave: string }) {
           className={
             inteira
               ? "h-full w-full border-0 bg-fundo lg:h-[600px] lg:rounded-[2.4rem]"
-              : "pointer-events-none h-[555px] w-[384px] origin-top-left scale-[0.38] rounded-[2.6rem] border-0 bg-fundo lg:pointer-events-auto lg:h-[600px] lg:w-full lg:scale-100 lg:rounded-[2.4rem]"
+              : `pointer-events-none w-[384px] origin-top-left ${grande ? "h-[640px] scale-[0.4]" : "h-[555px] scale-[0.38]"} rounded-[2.6rem] border-0 bg-fundo lg:pointer-events-auto lg:h-[600px] lg:w-full lg:scale-100 lg:rounded-[2.4rem]`
           }
         />
       </div>
@@ -220,7 +256,7 @@ export function PreviaAoVivo({ chave }: { chave: string }) {
           type="button"
           onClick={() => setModo("inteira")}
           aria-label="Ver a página inteira"
-          className="absolute top-2.5 left-5 h-[213px] w-[148px] rounded-[1.1rem] lg:hidden"
+          className={`absolute top-2.5 left-5 rounded-[1.1rem] lg:hidden ${grande ? "h-[260px] w-[158px]" : "h-[213px] w-[148px]"}`}
         />
       ) : null}
     </div>

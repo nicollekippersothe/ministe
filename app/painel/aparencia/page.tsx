@@ -5,6 +5,7 @@ import { EditorDeCores } from "@/componentes/painel/EditorDeCores";
 import { BASE_DO_TEMA, BOTOES, lerVisual, TEMAS, TOPOS, VISUAL_PADRAO } from "@/lib/visual";
 import { podePersonalizar } from "@/lib/plano";
 import { Aviso } from "@/componentes/painel/Aviso";
+import { Passos } from "@/componentes/painel/Passos";
 import { SeletorDeFonte } from "@/componentes/painel/SeletorDeFonte";
 import { BarraSalvar, Botao } from "@/componentes/painel/Campos";
 import { doDono } from "@/lib/dados";
@@ -35,35 +36,37 @@ export default async function Aparencia({
   const baseDoTema = BASE_DO_TEMA[negocio.tema] ?? BASE_DO_TEMA.areia;
 
   return (
-    <TelaComPrevia chave={`${negocio.fonte}|${negocio.nome}|${JSON.stringify(negocio.visual ?? null)}`}>
-      <main className="mt-6">
-      {/*
-        No computador a coluna da esquerda fica sempre à vista, com as seções
-        e o estado da página, então o Voltar seria um segundo caminho
-        para onde já dá para ir com um clique.
-      */}
-      <Link
-        href="/painel"
-        /* O respiro vem de dentro do alvo, e a margem negativa devolve o
-           alinhamento: o dedo ganha 44 de altura sem o desenho mudar. */
-        className="-ml-2 inline-flex min-h-11 items-center px-2 text-sm text-suave lg:hidden"
-      >
-        Voltar
-      </Link>
+    <TelaComPrevia grande chave={`${negocio.fonte}|${negocio.nome}|${JSON.stringify(negocio.visual ?? null)}`}>
+      <main className="mt-2 lg:mt-6">
 
-      <h1 className="titulo mt-2 text-2xl text-texto">
+      <h1 className="titulo mt-2 hidden text-2xl text-texto lg:block">
         Aparência da página
       </h1>
-      <p className="mt-2 max-w-prose text-sm leading-relaxed text-suave">
+      <p className="mt-2 hidden max-w-prose text-sm leading-relaxed text-suave lg:block">
         Cada toque aparece na hora na prévia. Quando gostar, toque em Salvar.
       </p>
 
 
       <Aviso salvo={params.salvo === "1"} erro={params.erro} />
 
-      <form action={salvarVisual} className="mt-6 flex flex-col gap-8">
+      <form action={salvarVisual} className="flex flex-col gap-4 lg:mt-6 lg:gap-8">
+        <Passos
+          titulos={["Tema", "Topo", "Fonte", "Botões", "Cores"]}
+          sair="/painel"
+          final={
+            <button
+                type="submit"
+                name="acao"
+                value="padrao"
+                formNoValidate
+                className="inline-flex min-h-11 items-center text-sm font-medium text-suave underline underline-offset-4"
+              >
+                Voltar ao visual do tema
+              </button>
+          }
+        >
         <fieldset className="flex flex-col gap-3">
-          <legend className="text-lg font-semibold tracking-tight text-texto">
+          <legend className="sr-only lg:not-sr-only lg:text-lg lg:font-semibold lg:tracking-tight lg:text-texto">
             Tema pronto
           </legend>
           <p className="text-sm text-suave">
@@ -85,7 +88,7 @@ export default async function Aparencia({
                     className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--c-destaque)]"
                   />
                   <span className="min-w-0">
-                    <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <span className="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-2">
                       <span className="font-medium text-texto">{t.nome}</span>
                       <span aria-hidden className="flex">
                         {[cores.fundo, cores.cartao, cores.texto, cores.destaque].map((c, i) => (
@@ -109,7 +112,7 @@ export default async function Aparencia({
         </fieldset>
 
         <fieldset className="flex flex-col gap-3">
-          <legend className="text-lg font-semibold tracking-tight text-texto">
+          <legend className="sr-only lg:not-sr-only lg:text-lg lg:font-semibold lg:tracking-tight lg:text-texto">
             Formato do topo
           </legend>
           <p className="text-sm text-suave">
@@ -140,7 +143,7 @@ export default async function Aparencia({
         </fieldset>
 
         <fieldset className="flex flex-col gap-3">
-          <legend className="text-lg font-semibold tracking-tight text-texto">
+          <legend className="sr-only lg:not-sr-only lg:text-lg lg:font-semibold lg:tracking-tight lg:text-texto">
             Fonte
           </legend>
           <p className="text-sm text-suave">
@@ -174,7 +177,7 @@ export default async function Aparencia({
         </fieldset>
 
         <fieldset className="flex flex-col gap-3">
-          <legend className="text-lg font-semibold tracking-tight text-texto">
+          <legend className="sr-only lg:not-sr-only lg:text-lg lg:font-semibold lg:tracking-tight lg:text-texto">
             Botões
           </legend>
           <div className="flex flex-wrap gap-2">
@@ -197,7 +200,7 @@ export default async function Aparencia({
         </fieldset>
 
         <fieldset disabled={!podeVisual} className="flex flex-col gap-3">
-          <legend className="text-lg font-semibold tracking-tight text-texto">
+          <legend className="sr-only lg:not-sr-only lg:text-lg lg:font-semibold lg:tracking-tight lg:text-texto">
             Cores
           </legend>
           <p className="text-sm text-suave">
@@ -229,6 +232,9 @@ export default async function Aparencia({
           </div>
         </fieldset>
 
+        </Passos>
+
+        <div className="hidden lg:block">
         <BarraSalvar>
           <div className="flex flex-col items-start gap-1">
             <Botao type="submit">Salvar</Botao>
@@ -243,6 +249,7 @@ export default async function Aparencia({
             </button>
           </div>
         </BarraSalvar>
+        </div>
       </form>
 
       </main>
