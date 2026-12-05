@@ -760,17 +760,15 @@ await p.reload({ waitUntil: "networkidle" });
 const ramo = "input[name=categoria_livre]";
 const sugestao = (nome) => `button:has-text("${nome}")`;
 
-// O ramo é um campo só: a pessoa escreve do jeito dela e a lista sugere.
-await p.fill(ramo, "ensaio");
+// No celular é uma pergunta por tela, e o nome vazio segura a pessoa no passo 1.
 passo(
-  "a busca acha a categoria por como a pessoa fala, e não pelo nome que demos",
-  await esperar(sugestao("Fotografia e vídeo")),
+  "o cadastro no celular abre só na primeira pergunta",
+  (await p.isVisible("input[name=nome]")) && !(await p.isVisible(ramo)),
 );
-
-await p.click(sugestao("Fotografia e vídeo"));
+await p.click('button:has-text("Próximo")');
 passo(
-  "a escolha mostra na hora o que ela muda na página",
-  await esperar('[aria-live]:has-text("Começa com Ensaios")'),
+  "seguir sem o nome mantém a pessoa no nome",
+  (await p.isVisible("input[name=nome]")) && !(await p.isVisible(ramo)),
 );
 
 /*
@@ -798,6 +796,21 @@ await p.waitForTimeout(800);
 await abrirLink(p);
 await p.fill("input[name=slug]", enderecoNovo);
 await p.waitForTimeout(800);
+// No celular o ramo é a segunda pergunta, numa tela só dela.
+await p.click('button:has-text("Próximo")');
+// O ramo é um campo só: a pessoa escreve do jeito dela e a lista sugere.
+await p.fill(ramo, "ensaio");
+passo(
+  "a busca acha a categoria por como a pessoa fala, e não pelo nome que demos",
+  await esperar(sugestao("Fotografia e vídeo")),
+);
+
+await p.click(sugestao("Fotografia e vídeo"));
+passo(
+  "a escolha mostra na hora o que ela muda na página",
+  await esperar('[aria-live]:has-text("Começa com Ensaios")'),
+);
+
 await p.click('button:has-text("Criar página")');
 await p.waitForURL(/criado=1/);
 
@@ -820,12 +833,12 @@ passo(
 const monitor = await navegador.newContext({ viewport: { width: 1440, height: 900 } });
 const g = await monitor.newPage();
 await g.goto(`${BASE}/criar`, { waitUntil: "load" });
-await g.waitForSelector("[data-previa]");
+await g.waitForSelector("aside [data-previa]");
 
 await g.fill("input[name=nome]", "Rafael Nunes");
 await g.fill(ramo, "ensaio");
 await g.click(sugestao("Fotografia e vídeo"));
-let previa = await g.textContent("[data-previa]");
+let previa = await g.textContent("aside [data-previa]");
 passo(
   "a prévia monta a página com o nome digitado, na ordem da categoria",
   previa.includes("Rafael Nunes") &&
@@ -834,7 +847,7 @@ passo(
 
 await g.fill(ramo, "doce");
 await g.click(sugestao("Confeitaria e doces"));
-previa = await g.textContent("[data-previa]");
+previa = await g.textContent("aside [data-previa]");
 passo(
   "e trocar de ramo remonta a prévia, com o catálogo na frente",
   previa.includes("Cardápio") &&

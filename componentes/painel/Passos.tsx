@@ -23,8 +23,23 @@ export function Passos({
   titulos,
   final,
   sair,
+  enviar = "Salvar",
+  atalho = true,
+  rodape,
+  aoMudar,
+  margem = "-mx-5 px-5",
   children,
 }: {
+  /** O texto do botão que envia, no último passo. */
+  enviar?: string;
+  /** Se o alto da tela ganha o envio direto, para quem só queria uma coisa. */
+  atalho?: boolean;
+  /** O que fica embaixo dos botões em todos os passos (ex.: a porta de entrar). */
+  rodape?: ReactNode;
+  /** Avisa quem está em volta do passo da vez, para a prévia acompanhar. */
+  aoMudar?: (atual: number) => void;
+  /** A sangria da barra de baixo, igual ao respiro lateral da tela. */
+  margem?: string;
   /** Para onde o "Voltar" do primeiro passo leva. */
   sair?: string;
   /** O nome curto de cada passo, na ordem, para a barra de progresso. */
@@ -36,7 +51,12 @@ export function Passos({
   const passos = Children.toArray(children);
   const [atual, setAtual] = useState(0);
   const titulo = useRef<HTMLParagraphElement>(null);
+  const caixas = useRef<(HTMLDivElement | null)[]>([]);
   const ultimo = atual === passos.length - 1;
+
+  useEffect(() => {
+    aoMudar?.(atual);
+  }, [atual, aoMudar]);
 
   // Conta à prévia qual é a pergunta da vez, para ela escrever ao lado.
   useEffect(() => {
@@ -57,6 +77,23 @@ export function Passos({
   );
 
   const ir = (i: number) => {
+    /*
+     * Seguir adiante confere o passo da vez, com a mensagem do próprio
+     * navegador. Sem isso o nome obrigatório vazio só reclamava no envio, com
+     * o campo escondido num passo de trás, e o navegador recusa mostrar a
+     * mensagem num campo invisível: o botão parecia quebrado.
+     */
+    if (i > atual) {
+      const campos = caixas.current[atual]?.querySelectorAll<HTMLInputElement>(
+        "input, select, textarea",
+      );
+      for (const campo of campos ?? []) {
+        if (!campo.checkValidity()) {
+          campo.reportValidity();
+          return;
+        }
+      }
+    }
     setAtual(i);
     // O foco vai para o nome do passo, que o leitor de tela anuncia, e a tela
     // volta ao alto, onde a prévia mostra o resultado.
@@ -66,9 +103,32 @@ export function Passos({
     });
   };
 
+  /*
+   * Enter num campo de texto, no celular, leva ao passo seguinte. Sem isso ele
+   * mandava o formulário inteiro do primeiro passo, e a pessoa pulava as
+   * perguntas que nem tinha visto. No computador tudo está na tela, e o Enter
+   * continua enviando.
+   */
+  const aoTeclar = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== "Enter" || e.defaultPrevented || ultimo) return;
+    const alvo = e.target as HTMLElement;
+    if (!(alvo instanceof HTMLInputElement)) return;
+    if (window.matchMedia("(min-width: 1024px)").matches) return;
+    e.preventDefault();
+    ir(atual + 1);
+  };
+
   return (
-    <>
-      <div className="flex items-center gap-3 lg:hidden">
+    <div onKeyDown={aoTeclar} className="contents">
+      {/*
+        Sem JavaScript, nenhum passo fica escondido: as perguntas aparecem
+        todas, uma embaixo da outra, e a barra de passos some. O formulário
+        continua enviando igual, que é a regra do cadastro.
+      */}
+      <noscript>
+        <style>{`[data-passo]{display:block!important}[data-passos]{display:none!important}[data-sem-script]{display:block!important}`}</style>
+      </noscript>
+      <div data-passos className="flex items-center gap-3 lg:hidden">
         <p ref={titulo} tabIndex={-1} aria-live="polite" className="sr-only">
           Passo {atual + 1} de {passos.length}: {titulos[atual]}
         </p>
@@ -89,7 +149,7 @@ export function Passos({
           ))}
         </div>
         {/* Para quem só queria trocar uma coisa: salva sem passar pelo resto. */}
-        {!ultimo ? (
+        {atalho && !ultimo ? (
           <button
             type="submit"
             className="inline-flex min-h-11 items-center px-1 text-sm font-medium text-destaque underline underline-offset-4"
@@ -100,14 +160,22 @@ export function Passos({
       </div>
 
       {passos.map((passo, i) => (
-        <div key={i} className={i === atual ? "" : "hidden lg:block"}>
+        <div
+          key={i}
+          data-passo
+          ref={(el) => {
+            caixas.current[i] = el;
+          }}
+          className={i === atual ? "" : "hidden lg:block"}
+        >
           {passo}
         </div>
       ))}
 
       {/* A barra do celular: voltar, e seguir ou salvar. */}
       <div
-        className="sticky inset-x-0 bottom-0 z-20 -mx-5 mt-2 border-t border-borda bg-fundo/95 px-5 pt-3 backdrop-blur-sm lg:hidden"
+        data-passos
+        className={`sticky inset-x-0 bottom-0 z-20 ${margem} mt-2 border-t border-borda bg-fundo/95 pt-3 backdrop-blur-sm lg:hidden`}
         style={{ paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}
       >
         <div className="flex gap-3">
@@ -139,7 +207,7 @@ export function Passos({
               type="submit"
               className="inline-flex min-h-12 flex-1 items-center justify-center rounded-full bg-texto px-5 font-semibold text-superficie"
             >
-              Salvar
+              {enviar}
             </button>
           ) : (
             <button
@@ -153,7 +221,8 @@ export function Passos({
           )}
         </div>
         {ultimo && final ? <div className="mt-1">{final}</div> : null}
+        {rodape}
       </div>
-    </>
+    </div>
   );
 }

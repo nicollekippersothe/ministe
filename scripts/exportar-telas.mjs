@@ -13,6 +13,20 @@
  */
 import { mkdir, writeFile } from "node:fs/promises";
 import { chromium, devices } from "playwright";
+
+/**
+ * No celular o cadastro é uma pergunta por tela, e o ramo mora no passo 2.
+ * Com um nome escrito, o "Próximo" leva até ele. No computador o botão fica
+ * escondido, e as duas perguntas já estão à vista.
+ */
+async function irParaORamo(p) {
+  const proximo = p.locator('button:has-text("Próximo")');
+  if (await proximo.isVisible()) {
+    await p.fill("#nome", "Rafael Nunes");
+    await proximo.click();
+    await p.waitForTimeout(300);
+  }
+}
 import sharp from "sharp";
 
 const BASE = process.env.BASE ?? "http://localhost:3000";
@@ -46,13 +60,14 @@ const TELAS = [
     rota: "/criar",
     nome: "Criar página",
     grupo: "Entrada",
-    nota: "Três respostas: nome, endereço e ramo. O endereço vai sendo limpo enquanto a pessoa digita, com acento e espaço virando hífen sozinhos, e a página é criada de verdade. No computador a coluna da direita mostra o esqueleto da página nascendo conforme as respostas chegam.",
+    nota: "Duas perguntas: o nome, com o link que nasce dele, e o ramo. No celular é uma por tela, com a página em miniatura ao lado mudando a cada resposta. O endereço vai sendo limpo enquanto a pessoa digita, com acento e espaço virando hífen sozinhos, e a página é criada de verdade. No computador a coluna da direita mostra o esqueleto da página nascendo conforme as respostas chegam.",
   },
   {
     id: "criar-ramo",
     rota: "/criar",
     nome: "Escolher o ramo",
     grupo: "Entrada",
+    preparar: irParaORamo,
     focar: "input[name=categoria_livre]",
     nota: "O ramo é um campo só, e opcional. A pessoa escreve do jeito dela, e a lista de trinta e cinco ramos aparece como sugestão embaixo. A escolha vira o tipo que o Google entende (Bakery, Dentist, Florist) e monta a página antes de o dono preencher qualquer campo. Sem JavaScript, o texto igual ao nome de um ramo vira a escolha no servidor.",
   },
@@ -62,6 +77,7 @@ const TELAS = [
     nome: "Procurar o ramo",
     grupo: "Entrada",
     preparar: async (p) => {
+      await irParaORamo(p);
       await p
         .locator("input[name=categoria_livre]")
         .pressSequentially("ensaio", { delay: 40 });
@@ -76,6 +92,7 @@ const TELAS = [
     nome: "Ramo escolhido",
     grupo: "Entrada",
     preparar: async (p) => {
+      await irParaORamo(p);
       await p.fill("input[name=categoria_livre]", "ensaio");
       await p.click('button:has-text("Fotografia e vídeo")');
       await p.waitForTimeout(500);
