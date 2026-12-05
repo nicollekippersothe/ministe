@@ -28,6 +28,7 @@
  *   npm run pagamento -- --so-pix       só o Pix
  *   npm run pagamento -- --email a@b.c  outro pagador
  *   npm run pagamento -- --cancelar ID  encerra uma assinatura de teste
+ *   npm run pagamento -- --cartao visa  outra bandeira (master, visa, antigo)
  *
  * AS CREDENCIAIS PRECISAM SER AS DE TESTE. Cartão de teste com credencial de
  * produção volta recusado, e a recusa parece defeito nosso quando é só a chave
@@ -49,8 +50,26 @@ const API = "https://api.mercadopago.com";
  * Os valores saem da documentação viva do Mercado Pago e mudam sem aviso.
  * Quando um desfecho parar de bater, confira lá antes de suspeitar do código.
  */
+/*
+ * Os números de teste do Brasil conferidos na documentação em dezembro de 2026.
+ * `antigo` é o Mastercard que o script usava antes, guardado para comparar: com
+ * ele, `POST /v1/payments` voltava `400 excludes_by_rule` nesta conta, e trocar
+ * só o número separa "cartão de teste aposentado" de "conta sem cartão".
+ */
+const NUMEROS = {
+  master: "5480832801033311",
+  visa: "4235647728025682",
+  antigo: "5031433215406351",
+};
+const iCartao = process.argv.indexOf("--cartao");
+const bandeira = iCartao >= 0 ? process.argv[iCartao + 1] : "master";
+if (!NUMEROS[bandeira]) {
+  console.error(`Cartão desconhecido: ${bandeira}. Use ${Object.keys(NUMEROS).join(", ")}.`);
+  process.exit(1);
+}
+
 const CARTAO = {
-  numero: "5031433215406351",
+  numero: NUMEROS[bandeira],
   mes: "11",
   ano: "2030",
   cvv: "123",
