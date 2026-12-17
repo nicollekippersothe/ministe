@@ -172,11 +172,27 @@ O `statement_descriptor` volta nulo **no Pix**, que é `payment_type_id:
 bank_transfer` e não tem fatura de cartão para descrever; o campo continua indo
 porque o mesmo `/v1/payments` serve o débito.
 
-Por medir: o cartão inteiro. `POST /v1/payments` com cartão volta `400
-excludes_by_rule` nesta conta em modo de teste, e `/preapproval` com
-`card_token_id` volta 404, então nem a assinatura nem o cabeçalho do aparelho
-saindo numa cobrança de verdade puderam ser exercitados. Ver o prompt 3 em
-`PROMPT-MERCADOPAGO.md`, que é o que destrava a conta.
+Medido de novo em 17 de dezembro de 2026, com as credenciais de teste da
+aplicação:
+
+- `POST /v1/payments` com cartão **aprova** (`approved`, `accredited`) nos três
+  números de teste: o Mastercard e o Visa da lista atual da documentação e o
+  Mastercard antigo. O `400 excludes_by_rule` de agosto sumiu sem mudança de
+  código, então a trava era da conta, e não do número do cartão.
+- `POST /preapproval` **sem** cartão cria a assinatura em `pending`.
+- `POST /preapproval` **com** `card_token_id` volta `400 Resource not found`,
+  com e-mail comum ou de usuário de teste, com ou sem `free_trial`.
+
+O motivo do último está na documentação de Assinaturas: o produto não emite
+credencial de teste. Para testar assinatura com cartão é preciso um par de
+contas de teste do mesmo país, vendedora e compradora, e o Access Token **de
+produção da conta vendedora de teste**, com o `payer_email` da compradora de
+teste. Misturar conta real com conta de teste volta `Both payer and collector
+must be real or test users`. Quer dizer: o 404 e o 400 da assinatura são do
+jeito de testar, e não do código.
+
+Por medir, então: a assinatura no crédito com esse par de contas, e o cabeçalho
+do aparelho saindo numa cobrança aprovada pelo navegador.
 
 ## O caminho de cada compra
 

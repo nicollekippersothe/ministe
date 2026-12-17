@@ -52,9 +52,14 @@ const API = "https://api.mercadopago.com";
  */
 /*
  * Os números de teste do Brasil conferidos na documentação em dezembro de 2026.
- * `antigo` é o Mastercard que o script usava antes, guardado para comparar: com
- * ele, `POST /v1/payments` voltava `400 excludes_by_rule` nesta conta, e trocar
- * só o número separa "cartão de teste aposentado" de "conta sem cartão".
+ * `antigo` é o Mastercard que o script usava antes. Em dezembro os três
+ * aprovam em `POST /v1/payments`: o `excludes_by_rule` de agosto era da conta,
+ * e não do número.
+ *
+ * A assinatura (`POST /preapproval` com cartão) volta `Resource not found` com
+ * as credenciais de teste da aplicação, porque Assinaturas não aceita essas
+ * credenciais. Para ela, rode com o Access Token de produção de uma conta
+ * vendedora de teste e `--email` de uma compradora de teste. Ver COBRANCA.md.
  */
 const NUMEROS = {
   master: "5480832801033311",
