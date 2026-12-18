@@ -5,6 +5,13 @@ import { guardar } from "../guardar";
 import { doDono } from "@/lib/dados";
 import { lerPreco } from "@/lib/formato";
 import { conferirLink } from "@/lib/links";
+import { idDoNegocioDoDono } from "@/lib/dados";
+import {
+  caminhoValido,
+  legendaDaFoto,
+  MEDIDAS,
+  PASTA_DO_ITEM,
+} from "@/lib/supabase/imagens";
 import { podeCatalogo } from "@/lib/plano";
 import type { Item, Negocio } from "@/lib/tipos";
 
@@ -77,6 +84,44 @@ function paraRecusa({ erro, onde }: Recusa): string {
  * `mostrarPrecos` é outra pergunta, e continua sendo: ela esconde o preço de
  * todos os itens de uma vez, e vive na linha do negócio.
  */
+/**
+ * O botão do cartão de um item: o tipo, o texto e o endereço.
+ *
+ * Mora numa função só porque a linha da lista e o acrescentar leem os mesmos
+ * três campos. O acrescentar pedia só nome e preço, então o item nascia sempre
+ * com o botão do WhatsApp, e quem queria apontar para a loja precisava
+ * acrescentar, abrir e salvar de novo. O endereço passa pelo portão de
+ * lib/links.ts, como todo link digitado (regra 7 do AGENTS.md).
+ */
+function botaoDoItem(
+  f: FormData,
+  prefixo: string,
+):
+  | {
+      ok: true;
+      botao: Pick<Item, "botaoTipo" | "botaoRotulo" | "botaoUrl">;
+    }
+  | { ok: false; erro: string } {
+  const tipoBruto = texto(f, `${prefixo}-botao`);
+  const botaoTipo =
+    tipoBruto === "link" || tipoBruto === "nenhum" ? tipoBruto : "whatsapp";
+  let botaoUrl: string | null = null;
+  if (botaoTipo === "link") {
+    const conferido = conferirLink(texto(f, `${prefixo}-botao-url`) ?? "");
+    if (!conferido.ok) return { ok: false, erro: `link_${conferido.motivo}` };
+    botaoUrl = conferido.url;
+  }
+  return {
+    ok: true,
+    botao: {
+      botaoTipo,
+      botaoRotulo:
+        botaoTipo === "nenhum" ? null : texto(f, `${prefixo}-botao-rotulo`),
+      botaoUrl,
+    },
+  };
+}
+
 function precoDoItem(
   f: FormData,
   prefixo: string,
@@ -108,19 +153,8 @@ function lerItens(f: FormData, atuais: Item[]): Leitura {
     const preco = precoDoItem(f, `item-${i}`);
     if (!preco.ok) return { ok: false, erro: "preco", onde: String(i) };
 
-    // O botão do cartão. O endereço passa pelo portão de lib/links.ts, como
-    // todo link digitado (regra 7 do AGENTS.md).
-    const tipoBruto = texto(f, `item-${i}-botao`);
-    const botaoTipo =
-      tipoBruto === "link" || tipoBruto === "nenhum" ? tipoBruto : "whatsapp";
-    let botaoUrl: string | null = null;
-    if (botaoTipo === "link") {
-      const conferido = conferirLink(texto(f, `item-${i}-botao-url`) ?? "");
-      if (!conferido.ok) {
-        return { ok: false, erro: `link_${conferido.motivo}`, onde: String(i) };
-      }
-      botaoUrl = conferido.url;
-    }
+    const botao = botaoDoItem(f, `item-${i}`);
+    if (!botao.ok) return { ok: false, erro: botao.erro, onde: String(i) };
 
     itens.push({
       id,
@@ -129,9 +163,7 @@ function lerItens(f: FormData, atuais: Item[]): Leitura {
       precoCentavos: preco.centavos,
       fotos: guardadas.get(id) ?? [],
       ativo: f.get(`item-${i}-ativo`) === "on",
-      botaoTipo,
-      botaoRotulo: botaoTipo === "nenhum" ? null : texto(f, `item-${i}-botao-rotulo`),
-      botaoUrl,
+      ...botao.botao,
     });
   }
 
@@ -276,6 +308,39 @@ export async function salvarItem(id: string, formData: FormData) {
  * Contar antes, na tela, seria enfeite: o painel escreve direto pelo navegador,
  * então quem decide o limite é o banco.
  */
+/**
+ * A foto escolhida no acrescentar, antes de o item existir.
+ *
+ * O arquivo já subiu para o bucket pelo cartão de imagem, e o caminho chega num
+ * campo escondido. Server Action é endereço público, então o caminho passa pela
+ * mesma conferência da foto de um item salvo: pasta do catálogo, dentro do
+ * negócio de quem está logado. Caminho fora disso some em silêncio, e o item
+ * nasce sem foto, que é o que a pessoa troca depois na linha dele.
+ */
+async function fotoDoNovo(f: FormData, titulo: string): Promise<Item["fotos"]> {
+  const caminho = texto(f, "novo-foto");
+  if (caminho === null) return [];
+  const id = await idDoNegocioDoDono();
+  if (id === null || !caminhoValido(caminho, id, PASTA_DO_ITEM)) return [];
+
+  const largura = Number(f.get("novo-foto-largura"));
+  const altura = Number(f.get("novo-foto-altura"));
+  const certa =
+    Number.isInteger(largura) &&
+    Number.isInteger(altura) &&
+    largura >= 1 &&
+    altura >= 1 &&
+    largura <= 4000 &&
+    altura <= 4000;
+  return [
+    {
+      url: caminho,
+      alt: legendaDaFoto(titulo),
+      ...(certa ? { largura, altura } : MEDIDAS[PASTA_DO_ITEM]),
+    },
+  ];
+}
+
 export async function acrescentarItem(formData: FormData) {
   const { negocio, itens } = await lista(formData);
 
@@ -285,13 +350,17 @@ export async function acrescentarItem(formData: FormData) {
   const preco = precoDoItem(formData, "novo");
   if (!preco.ok) redirect(paraRecusa({ erro: "preco", onde: "novo" }));
 
+  const botao = botaoDoItem(formData, "novo");
+  if (!botao.ok) redirect(paraRecusa({ erro: botao.erro, onde: "novo" }));
+
   const novo: Item = {
     id: crypto.randomUUID(),
     titulo,
     descricao: null,
     precoCentavos: preco.centavos,
-    fotos: [],
+    fotos: await fotoDoNovo(formData, titulo),
     ativo: true,
+    ...botao.botao,
   };
 
   await guardar({ ...negocio, itens: [...itens, novo] }, TELA);
