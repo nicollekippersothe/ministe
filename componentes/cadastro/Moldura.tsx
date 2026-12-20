@@ -50,8 +50,14 @@ export function Moldura({
   lado,
   voltar,
   entrar = false,
+  tituloSoNoComputador = false,
 }: {
   titulo: string;
+  /**
+   * Guarda o título só para o leitor de tela no celular. Em tela de uma
+   * pergunta por vez, o espaço do título vai para a prévia e para a pergunta.
+   */
+  tituloSoNoComputador?: boolean;
   subtitulo?: string;
   children: ReactNode;
   rodape?: ReactNode;
@@ -100,7 +106,7 @@ export function Moldura({
         desce um passo no celular: a 2,35rem o título comia 190 dos 664 pixels
         do iPhone 13 antes da primeira pergunta.
       */}
-      <h1 className="titulo text-[2.05rem] leading-[1.06] text-balance text-texto sm:text-[2.35rem]">
+      <h1 className={`titulo ${tituloSoNoComputador ? "sr-only lg:not-sr-only" : ""} text-[2.05rem] leading-[1.06] text-balance text-texto sm:text-[2.35rem]`}>
         {titulo}
       </h1>
       {subtitulo ? (
@@ -109,7 +115,7 @@ export function Moldura({
         </p>
       ) : null}
 
-      <div className="mt-8">{children}</div>
+      <div className={tituloSoNoComputador ? "lg:mt-8" : "mt-8"}>{children}</div>
 
       {rodape ? <div className="mt-8">{rodape}</div> : null}
     </div>

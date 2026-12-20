@@ -175,7 +175,16 @@ export function EnvioDeImagem({
   nome,
   ligado,
   gravar,
+  pronto = "Pronto, a imagem está na sua página.",
+  atualizar = true,
 }: {
+  /** A frase de quando o envio termina. Muda onde a foto ainda espera um item. */
+  pronto?: string;
+  /**
+   * Se o fim do envio pede a tela de novo ao servidor. O acrescentar desliga:
+   * ali a foto ainda espera o item nascer, e o servidor tem nada novo a dizer.
+   */
+  atualizar?: boolean;
   pasta: PastaDoBucket;
   /**
    * O que separa este cartão dos outros da mesma tela.
@@ -407,8 +416,8 @@ export function EnvioDeImagem({
       if (gravado.anterior !== null) {
         await (await sb()).storage.from(BUCKET).remove([gravado.anterior]);
       }
-      confirmar("Pronto, a imagem está na sua página.");
-      router.refresh();
+      confirmar(pronto);
+      if (atualizar) router.refresh();
     } finally {
       setOcupado(null);
     }
@@ -433,7 +442,7 @@ export function EnvioDeImagem({
       // A remoção grava nos dois destinos, o banco e o arquivo local, então ela
       // termina em confirmação de verdade mesmo com o bucket de fora.
       confirmar(`Pronto. ${VAZIOS[pasta]}`);
-      router.refresh();
+      if (atualizar) router.refresh();
     } finally {
       setOcupado(null);
     }

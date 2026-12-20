@@ -21,8 +21,8 @@ import { DOMINIO_PUBLICO } from "@/lib/marca";
  * desenhado dentro, do tamanho que a foto vai ter. Continua vazio, continua
  * honesto, e passa a parecer parede de exposição esperando o trabalho.
  *
- * Só aparece no computador. No celular ela roubaria a tela do formulário, que
- * é o que a pessoa veio fazer, e o cadastro inteiro cabe em duas perguntas.
+ * No computador ela fica inteira na parede da direita. No celular ela entra
+ * pequena, cortada no alto, ao lado da pergunta da vez (ver FormularioCriar).
  *
  * `escolhido` é separado de `categoria` por causa de "Outro": ali a receita é
  * a padrão e a categoria é nula, e a frase de baixo ficava pedindo um ramo que

@@ -21,6 +21,8 @@ import {
   Texto,
 } from "@/componentes/painel/Campos";
 import { EnvioDeImagem } from "@/componentes/painel/EnvioDeImagem";
+import { FotoDoNovoItem } from "@/componentes/painel/FotoDoNovoItem";
+import { MiniaturaDoLink } from "@/componentes/painel/MiniaturaDoLink";
 import { FocarNoNovo } from "@/componentes/painel/FocarNoNovo";
 import { Cartao } from "@/componentes/painel/Ordem";
 import { PreviaDoItem } from "@/componentes/painel/PreviaDoItem";
@@ -405,7 +407,7 @@ export default async function Catalogo({
     params.erro === "limite_itens";
 
   return (
-    <TelaComPrevia chave={`${negocio.itens.map((i) => i.id + i.titulo + i.precoCentavos + i.ativo).join()}|${negocio.mostrarPrecos}|${negocio.tituloCatalogo}`}>
+    <TelaComPrevia chave={`${negocio.itens.map((i) => [i.id, i.titulo, i.descricao, i.precoCentavos, i.ativo, i.botaoTipo, i.botaoRotulo, i.botaoUrl, i.fotos[0]?.url].join("~")).join()}|${negocio.mostrarPrecos}|${negocio.tituloCatalogo}`}>
       <main className="mt-6">
       <RegraDoPreco />
       {acrescentarAberto ? null : <RegraDoAcrescentar />}
@@ -613,6 +615,10 @@ export default async function Catalogo({
                   inputMode="url"
                   autoComplete="off"
                 />
+                <MiniaturaDoLink
+                  campoUrl={`item-${i}-botao-url`}
+                  campoTipo={`item-${i}-botao`}
+                />
                 <Marcar
                   id={`item-${i}-ativo`}
                   rotulo="Aparece na página"
@@ -703,6 +709,37 @@ export default async function Catalogo({
                 autoComplete="off"
               />
               <EscolhaDoPreco prefixo="novo" centavos={null} sobConsulta={false} />
+              {/*
+                O botão, o link e a foto já no acrescentar. Antes o item nascia
+                sempre com o WhatsApp, e o link e a foto pediam uma segunda
+                volta pela linha nova. Continuam opcionais: quem só escreve o
+                nome acrescenta do mesmo jeito.
+              */}
+              <Escolha
+                id="novo-botao"
+                rotulo="O botão deste item"
+                dica="O que acontece quando a pessoa toca no botão do cartão."
+                valor="whatsapp"
+                opcoes={BOTOES_DO_ITEM}
+              />
+              <Texto
+                id="novo-botao-rotulo"
+                rotulo="Texto do botão"
+                dica="Por exemplo: Saber mais, Reservar, Comprar. Deixe o campo livre para a página usar o texto padrão."
+                valor={null}
+                maxLength={30}
+                autoComplete="off"
+              />
+              <Texto
+                id="novo-botao-url"
+                rotulo="Endereço do botão"
+                dica="Preencha quando o botão abre um link: a loja, a agenda, o site do produto."
+                valor={null}
+                inputMode="url"
+                autoComplete="off"
+              />
+              <MiniaturaDoLink campoUrl="novo-botao-url" campoTipo="novo-botao" />
+              <FotoDoNovoItem ligado={configurado} />
             </PreviaDoItem>
 
             {/* 64 e não 56: em 224 pixels o rótulo quebrava em duas linhas e
