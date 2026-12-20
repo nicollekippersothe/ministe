@@ -2,7 +2,7 @@ import { Medidor } from "@/componentes/painel/Medidor";
 import { Publicou } from "@/componentes/painel/Publicou";
 import Link from "next/link";
 import { IconeSeta } from "@/componentes/Icones";
-import { MapaDaPagina } from "@/componentes/painel/MapaDaPagina";
+import { PreviaAoVivo } from "@/componentes/painel/PreviaAoVivo";
 import { CartaoEstado } from "@/componentes/painel/Navegacao";
 import { Aviso } from "@/componentes/painel/Aviso";
 import { CartaoPlano } from "@/componentes/painel/CartaoPlano";
@@ -383,16 +383,14 @@ export default async function Painel({
         o lugar, e logo abaixo vem o que a pessoa costuma vir buscar: o
         link da página, quem o enxerga, o botão de copiar e o próximo passo.
 
-        No computador a banda ganha o desenho da página à direita. É o mesmo
-        `MapaDaPagina` da tela de links e botões, com nenhum pedaço aceso:
-        lá ele responde "onde fica isto que estou editando", e aqui, mudo, ele
-        responde "o que é isto que eu tenho". A sobra ao lado dele recebe o
-        cartão do plano, e as duas colunas terminam quase juntas.
+        No computador a banda ganha a página de verdade à direita, a mesma
+        prévia ao vivo das telas de edição. Antes era o `MapaDaPagina` em
+        silhueta, e a dona do produto leu os blocos cinzentos como prévia que
+        não carregou.
 
-        **O desenho fica de fora do celular, e isso é medida e não gosto.** Numa
-        tela de 390 pixels ele custa 340 de altura e empurra a lista de seções
-        para fora do primeiro rolar, e em silhueta, sem nada aceso, ele se
-        parece mais com um carregamento do que com uma página.
+        **A prévia fica de fora do celular, e isso é medida e não gosto.** Numa
+        tela de 390 pixels ela empurraria a lista de seções para fora do
+        primeiro rolar, e ali cada linha da lista já leva à tela com prévia.
       */}
       <div className="lg:flex lg:items-start lg:gap-10">
         <div className="min-w-0 lg:flex-1">
@@ -451,12 +449,15 @@ export default async function Painel({
           <div className="mt-6 hidden lg:block">{plano}</div>
         </div>
 
-        <div className="hidden shrink-0 lg:block lg:w-[17rem]">
-          <MapaDaPagina
-            negocio={negocio}
-            zona="nenhuma"
-            chamada="A sua página, do topo ao rodapé."
-          />
+        {/*
+          A página de verdade, no mesmo iframe das telas de edição. O desenho
+          em silhueta que morava aqui lia como carregamento travado, e com mais
+          força numa página recém-criada: a dona abria o painel e via blocos
+          cinzentos onde esperava a página dela. `self-stretch` dá à coluna a
+          altura da linha, que é o que deixa a prévia grudar ao rolar.
+        */}
+        <div className="hidden shrink-0 lg:block lg:self-stretch">
+          <PreviaAoVivo chave={`${negocio.slug}|${negocio.publicado}`} />
         </div>
       </div>
 
