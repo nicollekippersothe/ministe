@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { PaginaPublica } from "@/componentes/PaginaPublica";
 import { porSlug } from "@/lib/dados";
 import { EXEMPLOS } from "@/lib/exemplos";
@@ -66,6 +66,8 @@ export default async function Pagina({ params }: Props) {
   const { slug } = await params;
   const negocio = await porSlug(slug);
   if (!negocio || !negocio.publicado) notFound();
+  // Endereço antigo: manda para o atual, que é o que o buscador deve guardar.
+  if (negocio.slug !== slug) permanentRedirect(`/${negocio.slug}`);
 
   // `contar` só aqui: a prévia do painel renderiza a mesma página, e sem esta
   // separação o dono inflaria os próprios números só de conferir.

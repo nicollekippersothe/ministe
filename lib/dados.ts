@@ -83,7 +83,11 @@ export async function porSlug(slug: string): Promise<Negocio | null> {
    */
   if (!configurado) {
     const todos = await ler();
-    return todos.find((n) => n.slug === slug) ?? null;
+    return (
+      todos.find((n) => n.slug === slug) ??
+      todos.find((n) => n.slugAnterior === slug) ??
+      null
+    );
   }
 
   /*
@@ -101,8 +105,19 @@ export async function porSlug(slug: string): Promise<Negocio | null> {
     .select(TUDO)
     .eq("slug", slug)
     .maybeSingle();
+  if (data) return paraNegocio(data);
 
-  return data ? paraNegocio(data) : null;
+  /*
+   * O endereço de antes da troca. Quem chama compara `negocio.slug` com o que
+   * pediu e redireciona, então o link já compartilhado chega na página nova.
+   */
+  const { data: antigo } = await publico()
+    .from("negocios")
+    .select(TUDO)
+    .eq("slug_anterior", slug)
+    .maybeSingle();
+
+  return antigo ? paraNegocio(antigo) : null;
 }
 
 /**
